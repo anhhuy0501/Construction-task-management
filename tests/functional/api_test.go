@@ -3,6 +3,7 @@
 package functional
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
 	"errors"
@@ -10,6 +11,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/anhhuy0501/Construction-task-management/internal/httpapi"
 	"github.com/anhhuy0501/Construction-task-management/internal/postgres"
@@ -257,5 +259,69 @@ func TestApprovalRollback(t *testing.T) {
 	var ok bool
 	if err := db.QueryRow("SELECT (SELECT count(*) FROM task_history)=3 AND NOT EXISTS(SELECT FROM outbox)").Scan(&ok); err != nil || !ok {
 		t.Fatal("partial approval", err)
+	}
+}
+
+func TestDelivery(t *testing.T) {
+	db, call := submitted(t)
+	call("boss", reviewPath, approve, 200)
+	exec := func(q string) {
+		t.Helper()
+		if _, err := db.Exec(q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	deliver := func(want, fail bool) {
+		t.Helper()
+		ok, err := postgres.Deliver(t.Context(), db)
+		if ok != want || (err != nil) != fail {
+			t.Fatal(ok, err)
+		}
+	}
+	exec("ALTER TABLE inbox RENAME TO offline")
+	deliver(false, true)
+	deliver(false, false)
+	exec("ALTER TABLE offline RENAME TO inbox; UPDATE outbox SET available_at=now()")
+	deliver(true, false)
+	exec("UPDATE outbox SET delivered_at=NULL,available_at=now()")
+	deliver(true, false)
+	deliver(false, false)
+	for token, want := range map[string]string{"worker": `[{"event_id":1,"task_id":1,"version":4}]`, "boss": "[]"} {
+		r := httptest.NewRequest("GET", "/v1/notifications", nil)
+		r.Header.Set("Authorization", "Bearer "+token)
+		w := httptest.NewRecorder()
+		httpapi.New(db).ServeHTTP(w, r)
+		if strings.TrimSpace(w.Body.String()) != want {
+			t.Fatal(w.Body)
+		}
+	}
+	var ok bool
+	if err := db.QueryRow("SELECT attempts=3 AND delivered_at IS NOT NULL FROM outbox").Scan(&ok); err != nil || !ok {
+		t.Fatal(err)
+	}
+	exec("ALTER TABLE inbox RENAME TO offline")
+	if _, err := postgres.Inbox(t.Context(), db, 1); err == nil {
+		t.Fatal("expected inbox error")
+	}
+	exec("ALTER TABLE outbox RENAME TO offline_queue")
+	deliver(false, true)
+}
+
+func TestWorker(t *testing.T) {
+	db, call := submitted(t)
+	call("boss", reviewPath, approve, 200)
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	done := make(chan struct{})
+	go func() { defer close(done); postgres.Work(ctx, db) }()
+	defer func() { cancel(); <-done }()
+	for {
+		var delivered bool
+		if err := db.QueryRowContext(ctx, "SELECT delivered_at IS NOT NULL FROM outbox").Scan(&delivered); err != nil {
+			t.Fatal(err)
+		}
+		if delivered {
+			return
+		}
+		time.Sleep(50 * time.Millisecond)
 	}
 }
