@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Verify phase 5 PR and sync, then implement 6.1.
+Implement 6.1 Prometheus and Grafana.
 
 ## 1. Design and setup
 
@@ -99,3 +99,4 @@ Verify phase 5 PR and sync, then implement 6.1.
 - 2026-12-29 — KAN-18 completed 5.3. GitHub run 52466963747 deployed the checksummed archive in disposable staging and verified migrations, readiness, approval and inbox delivery.
 - 2026-12-29 — KAN-17 completed 5.2. Actionlint, go mod verify and govulncheck passed locally. GitHub run 52466963747 passed the expanded gate including the security job.
 - 2026-12-29 — Opened [PR #10](https://github.com/anhhuy0501/Construction-task-management/pull/10) for KAN-16, KAN-17, KAN-18. Await final checks.
+- 2026-12-29 — Verified Merge pull request #10 from anhhuy0501/feat/release-staging at b2fa9532b1ff792de93a37ec67a932a061e83664eeb4a0e0f97dbc272184e301 on master. Both GitHub suites passed. Jira sync 52467540156 succeeded. Confirmed KAN-16, KAN-17, KAN-18 Done and KAN-5 open.
