@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Verify [PR #2](https://github.com/anhhuy0501/Construction-task-management/pull/2) live delivery after JIRA_EMAIL and JIRA_API_TOKEN are configured. Then resume 2.1.
+Resume 2.1 on feat/assignment-and-inspection. Jira sync is installed via [PR #2](https://github.com/anhhuy0501/Construction-task-management/pull/2). Verify 5.5 once JIRA_EMAIL and JIRA_API_TOKEN are configured.
 
 ## 1. Design and setup
 
@@ -69,3 +69,5 @@ Verify [PR #2](https://github.com/anhhuy0501/Construction-task-management/pull/2
 - 2026-12-29 — Verified lint, unit, functional and E2E on f957436 for both push and PR. Confirmed PR #1 merged into master at 036d1b6e2b2d7a971820b078b92895e7175884d48b9914ee7d2b0b5c9cfb66d9 before transitioning KAN-4 to Done and verifying its parent KAN-5.
 - 2026-12-29 — 5.4 added Jira REST sync and recovery instructions. Actionlint, six mocked sync tests and all four local suites passed. Live verification awaits Actions secrets.
 - 2026-12-29 — 5.4 opened PR #2 and confirmed the GitHub compare API recognizes the Phase 1 merge commit on master. 5.5 remains blocked by missing Jira secrets.
+- 2026-12-29 — PR #2 merged at eaf4e298364028449bbaaa801baebcbaee0b47c5c86a44648fe72eaea6ee2194 after all eight push and PR jobs passed. Manual run 52448887188 read PR #2 and skipped it because its title lacked a KAN key. Check automatic events after installation.
+- 2026-12-29 — [PR #3](https://github.com/anhhuy0501/Construction-task-management/pull/3) confirmed branch creation works after installation. Two pull_request_target runs failed at startup. Use same-repository pull_request events, including edits for keys added after opening, and keep checkout on the default branch.

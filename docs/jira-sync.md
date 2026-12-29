@@ -15,7 +15,7 @@ to In Progress. Include each related key in the PR title, for example
 `KAN-123 Filter tasks by assignee`. The workflow ignores keys found only in the body.
 Only same-repository PRs targeting the default branch qualify.
 
-- Opening or reopening posts the PR title and URL and moves active work to In Review.
+- Opening, editing a title to add a key, or reopening posts the PR title and URL and moves active work to In Review.
 - A failed Checks PR run adds a link if its head is still current.
 - Closing without merging posts a comment and returns In Review to In Progress.
 - A verified merge posts the merge SHA and PR link. Epic status is never changed.
