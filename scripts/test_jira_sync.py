@@ -43,18 +43,18 @@ class SyncTest(unittest.TestCase):
         sync.sync("create", dict(self.payload, ref_type="branch", ref="feat/KAN-6-fix"))
         self.assertEqual(self.status, "In Progress")
         for _ in range(2):
-            sync.sync("pull_request_target", self.payload)
+            sync.sync("pull_request", self.payload)
         self.assertEqual(self.status, "In Review")
         self.assertEqual(len(self.comments), 1)
         self.assertIn(self.pr["html_url"], str(self.comments))
         self.pr.update(state="closed", closed_at="now")
-        sync.sync("pull_request_target", self.payload)
+        sync.sync("pull_request", self.payload)
         self.assertEqual(self.status, "In Progress")
         self.pr.update(state="open")
-        sync.sync("pull_request_target", dict(self.payload, action="reopened"))
+        sync.sync("pull_request", dict(self.payload, action="reopened"))
         self.assertEqual(self.status, "In Review")
         self.pr.update(merged=True, state="closed", merge_commit_sha="def")
-        sync.sync("pull_request_target", self.payload)
+        sync.sync("pull_request", self.payload)
         self.assertEqual(self.status, "Done")
         self.assertEqual(len(self.comments), 4)
 
@@ -62,12 +62,12 @@ class SyncTest(unittest.TestCase):
         self.pr.update(merged=True, merge_commit_sha="def")
         self.comparison = "diverged"
         with self.assertRaises(RuntimeError):
-            sync.sync("pull_request_target", self.payload)
+            sync.sync("pull_request", self.payload)
         self.assertFalse(self.comments)
 
     def test_partial_scope_and_epic(self):
         self.pr.update(merged=True, merge_commit_sha="def", body="Completes: KAN-7")
-        sync.sync("pull_request_target", self.payload)
+        sync.sync("pull_request", self.payload)
         self.assertEqual(self.status, "To Do")
         self.level = 1
         self.pr.update(body="Completes: KAN-6")
@@ -76,10 +76,10 @@ class SyncTest(unittest.TestCase):
 
     def test_fork_and_missing_key(self):
         self.pr["head"]["repo"] = {"full_name": "fork/project"}
-        sync.sync("pull_request_target", self.payload)
+        sync.sync("pull_request", self.payload)
         self.pr["head"]["repo"] = self.repo
         self.pr["title"] = "OTHER-6"
-        sync.sync("pull_request_target", self.payload)
+        sync.sync("pull_request", self.payload)
         self.assertFalse(self.comments)
 
     def test_failed_checks(self):
