@@ -8,7 +8,9 @@ case ${1:-all} in
     go vet -tags functional ./...
     staticcheck -tags functional ./...
     ;;
-  unit) go test -count=1 -cover ./... ;;
+  unit)
+    python3 -B -m unittest discover -s scripts -p "test_*.py"
+    go test -count=1 -cover ./... ;;
   functional) go test -count=1 -tags functional ./tests/functional/... ;;
   e2e) bash tests/e2e/run.sh ;;
   all) for suite in lint unit functional e2e; do "$0" "$suite"; done ;;
