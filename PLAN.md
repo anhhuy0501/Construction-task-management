@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Verify phase 4 merge and Jira sync, then start 5.1.
+Build and test releases in CI for phase 5.
 
 ## 1. Design and setup
 
@@ -94,3 +94,4 @@ Verify phase 4 merge and Jira sync, then start 5.1.
 - 2026-12-29 — KAN-14 completed 4.2. Ten PostgreSQL runs passed for concurrent decisions, one winning history entry, cross-project denial and correction history.
 - 2026-12-29 — KAN-15 completed 4.3. scripts/check passed with rollback and lost acknowledgment replay. Generated HTML coverage at 277/300 statements (92.3333%).
 - 2026-12-29 — Opened [PR #9](https://github.com/anhhuy0501/Construction-task-management/pull/9) for KAN-13, KAN-14, KAN-15. Await final checks.
+- 2026-12-29 — Verified Merge pull request #9 from anhhuy0501/feat/workflow-verification at 4157a8b265a86786e7692ef33bb153cdbcff4523cf37a9b0cf7388d46e518e2c on master. Both GitHub suites passed. Jira sync 52466774909 succeeded. Confirmed KAN-13, KAN-14, KAN-15 Done and KAN-5 open.
