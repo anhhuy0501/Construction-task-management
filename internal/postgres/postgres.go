@@ -64,6 +64,6 @@ func Migrate(ctx context.Context, db *sql.DB) error {
 func Ready(db *sql.DB) func(context.Context) error {
 	return func(ctx context.Context) error {
 		var name string
-		return db.QueryRowContext(ctx, "SELECT name FROM schema_migrations WHERE name='002_inbox.sql'").Scan(&name)
+		return db.QueryRowContext(ctx, "SELECT 'ready' WHERE (SELECT count(*) FROM schema_migrations WHERE name IN ('001_init.sql','002_inbox.sql','003_events.sql'))=3").Scan(&name)
 	}
 }
