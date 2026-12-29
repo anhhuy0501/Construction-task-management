@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Finish the Jira sync PR and verify live delivery after JIRA_EMAIL and JIRA_API_TOKEN are configured. Then resume 2.1.
+Verify [PR #2](https://github.com/anhhuy0501/Construction-task-management/pull/2) live delivery after JIRA_EMAIL and JIRA_API_TOKEN are configured. Then resume 2.1.
 
 ## 1. Design and setup
 
@@ -33,7 +33,8 @@ Finish the Jira sync PR and verify live delivery after JIRA_EMAIL and JIRA_API_T
 - [ ] 5.1 Run builds and tests in GitHub Actions.
 - [ ] 5.2 Add linting, security scans and merge checks.
 - [ ] 5.3 Build a release and verify deployment to staging.
-- [ ] 5.4 Verify live Jira sync for linked PRs and confirmed completion.
+- [x] 5.4 Implement Jira sync and test lifecycle events with simulated Jira responses.
+- [ ] 5.5 Verify live Jira sync for linked PRs and confirmed completion.
 
 ## 6. Operations
 
@@ -67,3 +68,4 @@ Finish the Jira sync PR and verify live delivery after JIRA_EMAIL and JIRA_API_T
 - 2026-12-29 — Checkout succeeded. Git tracked scripts/check as 100644 despite local execute permission. Recorded mode 100755 and verified all four suites from a clean Git export. Awaiting CI.
 - 2026-12-29 — Verified lint, unit, functional and E2E on f957436 for both push and PR. Confirmed PR #1 merged into master at 036d1b6e2b2d7a971820b078b92895e7175884d48b9914ee7d2b0b5c9cfb66d9 before transitioning KAN-4 to Done and verifying its parent KAN-5.
 - 2026-12-29 — 5.4 added Jira REST sync and recovery instructions. Actionlint, six mocked sync tests and all four local suites passed. Live verification awaits Actions secrets.
+- 2026-12-29 — 5.4 opened PR #2 and confirmed the GitHub compare API recognizes the Phase 1 merge commit on master. 5.5 remains blocked by missing Jira secrets.
