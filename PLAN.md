@@ -98,3 +98,4 @@ Verify phase 5 PR and sync, then implement 6.1.
 - 2026-12-29 — KAN-16 completed 5.1. GitHub run 52466963747 passed build, lint, unit, functional, E2E and coverage and uploaded the Linux archive.
 - 2026-12-29 — KAN-18 completed 5.3. GitHub run 52466963747 deployed the checksummed archive in disposable staging and verified migrations, readiness, approval and inbox delivery.
 - 2026-12-29 — KAN-17 completed 5.2. Actionlint, go mod verify and govulncheck passed locally. GitHub run 52466963747 passed the expanded gate including the security job.
+- 2026-12-29 — Opened [PR #10](https://github.com/anhhuy0501/Construction-task-management/pull/10) for KAN-16, KAN-17, KAN-18. Await final checks.
