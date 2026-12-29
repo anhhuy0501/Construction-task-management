@@ -16,7 +16,7 @@ jobs:
       matrix:
         suite: [lint, unit, functional, e2e]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod

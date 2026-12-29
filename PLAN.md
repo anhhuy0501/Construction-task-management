@@ -61,4 +61,5 @@ Phase 1 is tracked in [PR #1](https://github.com/anhhuy0501/Construction-task-ma
 
 - 2026-12-29 — Reopened KAN-4 and verified In Progress because Phase 1 is still unmerged. Local scripts/check passed lint, unit, functional and E2E against disposable PostgreSQL. GitHub authentication is pending for PR creation and CI verification.
 
-- 2026-12-29 — Verified GitHub access and opened PR #1 against master. All four local suites passed on 66991b1. GitHub checks pending on the plan update.
+- 2026-12-29 — Verified GitHub access and opened PR #1 against master. All four local suites passed on 66991b1.
+- 2026-12-29 — PR #1 failed before tests because checkout v4 could not fetch SHA-256 refs. Updated checkout to v7.0.1. Local actionlint and scripts/check passed. Verify the new GitHub runs before merging.
