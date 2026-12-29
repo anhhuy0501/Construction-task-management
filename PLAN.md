@@ -2,7 +2,7 @@
 
 ## Resume here
 
-All 24 steps are complete. KAN-5 and all 20 child issues are Done. No outstanding blockers. See the [runbook](docs/operations.md) for operation and rehearsal.
+All 25 steps are implemented. For [PR #14](https://github.com/anhhuy0501/Construction-task-management/pull/14) (KAN-25), verify all checks and reviews, then confirm the merge and Jira sync. See the [runbook](docs/operations.md) for operation and rehearsal.
 
 ## 1. Design and setup
 
@@ -48,6 +48,10 @@ All 24 steps are complete. KAN-5 and all 20 child issues are Done. No outstandin
 - [x] 7.1 Document setup, migrations, design decisions and recovery procedures.
 - [x] 7.2 Script approval during an outage, inspect retries, restore delivery and verify a single notification.
 - [x] 7.3 Rehearse the demo and explain concurrency, failure handling and deployment trade-offs.
+
+## 8. Demo UI
+
+- [x] 8.1 (KAN-25) Build a simple browser UI using the existing bearer-token API. Demonstrate a manager assigning a task, a crew member starting and submitting it, and the manager requesting a correction and approving the resubmission. Show the current role, task status, version and history.
 
 ## Progress log
 
@@ -111,3 +115,7 @@ All 24 steps are complete. KAN-5 and all 20 child issues are Done. No outstandin
 - 2026-12-29 — Opened [PR #12](https://github.com/anhhuy0501/Construction-task-management/pull/12) for KAN-22, KAN-23, KAN-24. Await final checks.
 - 2026-12-29 — Verified PR #12 merged into master at 287d3b7518269f67c3c90c83753ce70991f0bc67fce1a60f8a619d253a3e7832. All nine jobs passed on push and PR. [Staging evidence](https://github.com/anhhuy0501/Construction-task-management/actions/runs/52468323519) confirmed six versions, two attempts and one notification after 3.97 s. The 12-workflow run drained in 3.05 s with 12 unique notifications. Local coverage reached 310/333 statements and Go race tests passed. Jira sync 52468586374 succeeded. Verified KAN-22 through KAN-24 and all other children Done before closing and reading back [KAN-5](https://anhhuy0501.atlassian.net/browse/KAN-5).
 - 2026-12-29 — [PR #13](https://github.com/anhhuy0501/Construction-task-management/pull/13) records final milestone verification. All planned work was delivered by PR #12.
+- 2026-12-29 — Added the demo UI to the roadmap. Checked the workflow against docs/api.md and confirmed that 8.1 is the only open step.
+- 2026-12-29 — Implemented 8.1 with React, TypeScript, Vite and embedded assets. A desktop manager and mobile-sized crew session completed six versions in headless Chromium against Go and disposable PostgreSQL 19. Verified invalid login, correction history and approval. scripts/check passed with 312/337 Go statements covered (92.58%). Docker access was unavailable locally.
+- 2026-12-29 — Opened [PR #14](https://github.com/anhhuy0501/Construction-task-management/pull/14) against master. Await the latest CI checks and required reviews before merging.
+- 2026-12-29 — PR #14 run 52472457575 passed coverage and staging but Playwright could not install Chromium on Ubuntu 26.04. Pinned only the e2e runner to Ubuntu 24.04. Recheck both CI runs before merge.

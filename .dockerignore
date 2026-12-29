@@ -3,3 +3,7 @@
 !internal
 !go.mod
 !go.sum
+!web
+web/node_modules
+web/test-results
+internal/httpapi/static/dist

@@ -8,6 +8,23 @@ Run `docker compose up --build -d` with Docker Compose v2. The migration job run
 
 For native development, install Go 1.27.5 and PostgreSQL 16. Set DATABASE_URL to a PostgreSQL connection URL, run `go run ./cmd/api migrate`, then `go run ./cmd/api`. HTTP_ADDR defaults to :8080. Add numbered SQL files under internal/postgres and keep applied migrations unchanged.
 
+## Browser demo
+
+Use a disposable local database. Start Compose as above, then create a new project and two users with random credentials.
+
+```sh
+docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U tasks -d tasks < scripts/demo-ui.sql
+```
+
+Open http://localhost:8080 in two tabs. Enter the manager token in one and the crew token in the other. Tokens stay in memory. Reloading signs you out. Use **Refresh** on the board after the other account makes changes.
+
+1. As manager, create a task using the printed crew ID.
+2. As crew, start work and submit for inspection.
+3. As manager, enter a reason and request correction.
+4. As crew, resubmit. As manager, approve and check all six history entries.
+
+For native development, use Node 22.16 or newer in the 22.x line. Run `npm ci` in `web`, then `npm run dev` to proxy API calls to port 8080. Run `npm run build` before compiling Go to embed the UI. Without generated assets the API still runs. To test the embedded app, export `MANAGER_TOKEN`, `CREW_TOKEN` and `CREW_ID` from the seed output, then run `npx playwright install chromium` and `npm test` in `web`. Set `DEMO_URL` for a different server address.
+
 ## Pull request checks
 
 Install `go install honnef.co/go/tools/cmd/staticcheck@v0.8.2` and add `$(go env GOPATH)/bin` to PATH. With Bash and curl installed, run the following against a disposable local database. The E2E suite applies migrations and starts the binary on loopback port 18081.

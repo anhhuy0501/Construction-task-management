@@ -35,3 +35,7 @@ go.work.sum
 
 # Personal notes
 /PERSONAL_GOAL.md
+
+/web/node_modules/
+/web/test-results/
+/internal/httpapi/static/dist/

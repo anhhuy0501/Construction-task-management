@@ -3,6 +3,7 @@ package httpapi
 import (
 	"crypto/sha256"
 	"database/sql"
+	"embed"
 	"encoding/json"
 	"errors"
 	"io"
@@ -16,8 +17,17 @@ import (
 	"github.com/anhhuy0501/Construction-task-management/internal/workflow"
 )
 
+//go:embed static
+var frontend embed.FS
+
 func New(db *sql.DB) http.Handler {
 	mux := probes(postgres.Ready(db))
+	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, frontend, "static/dist/index.html")
+	})
+	mux.HandleFunc("GET /assets/{file}", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFileFS(w, r, frontend, "static/dist/assets/"+r.PathValue("file"))
+	})
 	handler := api{db}
 	mux.HandleFunc("GET /v1/notifications", handler.serve)
 	mux.HandleFunc("GET /v1/projects", handler.serve)

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 400">
+<defs>
+<pattern id="floor" width="60" height="45" patternUnits="userSpaceOnUse"><path fill="#304650" d="M0 0h60v8H0zM5 0h6v45H5z"/></pattern>
+<pattern id="truss" width="30" height="30" patternUnits="userSpaceOnUse"><path fill="none" stroke="#172932" stroke-width="3" d="M0 0l30 30V0L0 30Z"/></pattern>
+</defs>
+<circle cx="474" cy="217" r="142" fill="#ffad51"/>
+<path fill="#607983" d="M0 275h170v-50h80v125h280V210h98v60h72v130H0z"/>
+<path fill="url(#floor)" d="M0 180h240v225H0zM360 270h340v135H360z"/>
+<g stroke="#172932" fill="url(#truss)" stroke-width="4"><path d="M270 0h30v400h-30zM90 90h510v30H90z"/><path d="M90 90L285 0l275 90M480 120v80l-51 27h102l-51-27" fill="none"/></g>
+<path fill="#172932" d="M80 109h80v40H80zM299 92h48v65h-48zM408 227h145v10H408zM0 337h198v63H0zM392 354h308v46H392z"/>
+</svg>
