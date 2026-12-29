@@ -2,7 +2,7 @@
 
 ## Resume here
 
-All 25 steps are implemented. Open the KAN-25 pull request, verify all checks and reviews, then confirm the merge and Jira sync. See the [runbook](docs/operations.md) for operation and rehearsal.
+All 25 steps are implemented. For [PR #14](https://github.com/anhhuy0501/Construction-task-management/pull/14) (KAN-25), verify all checks and reviews, then confirm the merge and Jira sync. See the [runbook](docs/operations.md) for operation and rehearsal.
 
 ## 1. Design and setup
 
@@ -117,3 +117,4 @@ All 25 steps are implemented. Open the KAN-25 pull request, verify all checks an
 - 2026-12-29 — [PR #13](https://github.com/anhhuy0501/Construction-task-management/pull/13) records final milestone verification. All planned work was delivered by PR #12.
 - 2026-12-29 — Added the demo UI to the roadmap. Checked the workflow against docs/api.md and confirmed that 8.1 is the only open step.
 - 2026-12-29 — Implemented 8.1 with React, TypeScript, Vite and embedded assets. A desktop manager and mobile-sized crew session completed six versions in headless Chromium against Go and disposable PostgreSQL 19. Verified invalid login, correction history and approval. scripts/check passed with 312/337 Go statements covered (92.58%). Docker access was unavailable locally.
+- 2026-12-29 — Opened [PR #14](https://github.com/anhhuy0501/Construction-task-management/pull/14) against master. Await the latest CI checks and required reviews before merging.
