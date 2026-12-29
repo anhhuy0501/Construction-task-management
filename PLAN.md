@@ -63,3 +63,4 @@ Phase 1 is tracked in [PR #1](https://github.com/anhhuy0501/Construction-task-ma
 
 - 2026-12-29 — Verified GitHub access and opened PR #1 against master. All four local suites passed on 66991b1.
 - 2026-12-29 — PR #1 failed before tests because checkout v4 could not fetch SHA-256 refs. Updated checkout to v7.0.1. Local actionlint and scripts/check passed. Verify the new GitHub runs before merging.
+- 2026-12-29 — Checkout succeeded. Git tracked scripts/check as 100644 despite local execute permission. Recorded mode 100755 and verified all four suites from a clean Git export. Awaiting CI.
