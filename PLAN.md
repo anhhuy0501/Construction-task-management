@@ -2,7 +2,7 @@
 
 ## Resume here
 
-All planned implementation steps are complete. Verify final PR checks, merge and Jira closure before archiving the milestone.
+All 24 steps are complete. KAN-5 and all 20 child issues are Done. No outstanding blockers. See the [runbook](docs/operations.md) for operation and rehearsal.
 
 ## 1. Design and setup
 
@@ -109,3 +109,5 @@ All planned implementation steps are complete. Verify final PR checks, merge and
 - 2026-12-29 — KAN-23 completed 7.2. bash scripts/demo passed with six history versions, two failed attempts, one recovered notification and no pending events.
 - 2026-12-29 — KAN-24 completed 7.3. Rehearsed full correction history and outage on one and twelve workflows. Observed 4.98 s and 2.95 s recovery with one notification per task. Recorded trade-offs in docs/operations.md.
 - 2026-12-29 — Opened [PR #12](https://github.com/anhhuy0501/Construction-task-management/pull/12) for KAN-22, KAN-23, KAN-24. Await final checks.
+- 2026-12-29 — Verified PR #12 merged into master at 287d3b7518269f67c3c90c83753ce70991f0bc67fce1a60f8a619d253a3e7832. All nine jobs passed on push and PR. [Staging evidence](https://github.com/anhhuy0501/Construction-task-management/actions/runs/52468323519) confirmed six versions, two attempts and one notification after 3.97 s. The 12-workflow run drained in 3.05 s with 12 unique notifications. Local coverage reached 310/333 statements and Go race tests passed. Jira sync 52468586374 succeeded. Verified KAN-22 through KAN-24 and all other children Done before closing and reading back [KAN-5](https://anhhuy0501.atlassian.net/browse/KAN-5).
+- 2026-12-29 — [PR #13](https://github.com/anhhuy0501/Construction-task-management/pull/13) records final milestone verification. All planned work was delivered by PR #12.
