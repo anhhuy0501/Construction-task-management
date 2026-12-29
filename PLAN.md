@@ -88,3 +88,4 @@ Verify phase 3 merge and Jira sync, then start 4.1.
 - 2026-12-29 — KAN-10 completed 3.1. Functional tests verified existing HTTP 409 and conditional updates preserve the winning correction and history.
 - 2026-12-29 — KAN-11 completed 3.2. Functional tests proved a single approval event and full rollback on forced outbox failure.
 - 2026-12-29 — KAN-12 completed 3.3. Verified inbox outage, delayed retry and idempotent replay with scripts/check at 270/299 statements.
+- 2026-12-29 — Opened [PR #8](https://github.com/anhhuy0501/Construction-task-management/pull/8) for KAN-10, KAN-11, KAN-12. Await final checks.
