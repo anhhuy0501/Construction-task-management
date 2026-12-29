@@ -163,3 +163,36 @@ func TestInspection(t *testing.T) {
 	exec("ALTER TABLE task_history RENAME TO unavailable_history")
 	call("boss", history, "", 500)
 }
+
+func TestProjectPermissions(t *testing.T) {
+	db, call := setupAPI(t)
+	_, err := db.Exec(`INSERT INTO users(name,token_digest) VALUES ('other',sha256('other'));
+ INSERT INTO memberships VALUES (1,3,'crew'),(2,3,'manager')`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const path = "/1/tasks/1"
+	const body = `{"assignee_id":1,"description":"Frame","location":"L3","due_date":"2027-01-15"}`
+	original := call("boss", "/1/tasks", body, 201)
+	call("other", "/1/tasks", body, 403)
+	call("other", path+"/actions", `{"action":"start","version":1}`, 403)
+	call("other", path+"/actions", `{"action":"approve","version":1}`, 403)
+	for _, suffix := range []string{"", "/1", "/1/history"} {
+		call("worker", "/2/tasks"+suffix, "", 404)
+	}
+	call("worker", "/2/tasks/1/actions", `{"action":"start","version":1}`, 404)
+	if call("other", path, "", 200) != original {
+		t.Fatal("unauthorized mutation")
+	}
+	for _, headers := range [][]string{{"Basic boss"}, {"Bearer boss", "Bearer worker"}, {"Bearer boss, Bearer worker"}, {"Bearer  worker"}} {
+		req := httptest.NewRequest("GET", "/v1/projects", nil)
+		for _, v := range headers {
+			req.Header.Add("Authorization", v)
+		}
+		w := httptest.NewRecorder()
+		httpapi.New(db).ServeHTTP(w, req)
+		if w.Code != 401 {
+			t.Fatalf("headers %v returned %d", headers, w.Code)
+		}
+	}
+}

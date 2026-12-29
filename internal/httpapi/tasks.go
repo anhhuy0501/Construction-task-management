@@ -92,7 +92,7 @@ func filter(raw string) (postgres.Filter, bool) {
 func (a api) serve(w http.ResponseWriter, r *http.Request) {
 	ctx := r.Context()
 	scheme, token, _ := strings.Cut(r.Header.Get("Authorization"), " ")
-	if !strings.EqualFold(scheme, "Bearer") || token == "" || strings.ContainsAny(token, " \t") {
+	if len(r.Header.Values("Authorization")) != 1 || strings.ContainsAny(token, ",\r\n") || !strings.EqualFold(scheme, "Bearer") || token == "" || strings.ContainsAny(token, " \t") {
 		respond(w, 401, "unauthorized", nil)
 		return
 	}
