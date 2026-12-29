@@ -1,0 +1,59 @@
+# Construction Task Management plan
+
+## Resume here
+
+The Go API starts locally against PostgreSQL. Next up is 2.1 after the phase 1 PR. GitHub API access is needed to open it. Compose validation awaits Docker in CI.
+
+## 1. Design and setup
+
+- [x] 1.1 Document service boundaries and the PostgreSQL schema, including membership, task history and outbox events.
+- [x] 1.2 Initialize the Go service, migrations and Docker Compose. Verify a clean local startup.
+- [x] 1.3 Specify API requests, responses, permissions and errors.
+
+## 2. Assignment and inspection
+
+- [ ] 2.1 Implement project and task endpoints with assignment and filtering.
+- [ ] 2.2 Enforce the README transitions and record each change and correction reason atomically.
+- [ ] 2.3 Authenticate callers and enforce project membership, roles and assignee permissions.
+
+## 3. Reliable updates and notifications
+
+- [ ] 3.1 Reject stale versions with HTTP 409 and preserve the winning review.
+- [ ] 3.2 Save the approval and its notification event in one transaction.
+- [ ] 3.3 Implement delivery retries and deduplicate notifications by event ID.
+
+## 4. Automated verification
+
+- [ ] 4.1 Cover allowed and rejected transitions with table-driven Go tests.
+- [ ] 4.2 Test correction history, cross-project access denial and simultaneous reviews. Verify one winning decision and one history entry for it.
+- [ ] 4.3 Test rollback and duplicate delivery, then generate a coverage report.
+
+## 5. Delivery
+
+- [ ] 5.1 Run builds and tests in GitHub Actions.
+- [ ] 5.2 Add linting, security scans and merge checks.
+- [ ] 5.3 Build a release and verify deployment to staging.
+
+## 6. Operations
+
+- [ ] 6.1 Track latency, errors, conflicts and pending notifications in Prometheus and Grafana.
+- [ ] 6.2 Add structured request and task logs, health checks and database readiness.
+- [ ] 6.3 Exercise concurrent load and notification outages. Record observed recovery.
+
+## 7. Documentation and demo
+
+- [ ] 7.1 Document setup, migrations, design decisions and recovery procedures.
+- [ ] 7.2 Script approval during an outage, inspect retries, restore delivery and verify a single notification.
+- [ ] 7.3 Rehearse the demo and explain concurrency, failure handling and deployment trade-offs.
+
+## Progress log
+
+- 2026-12-29 — Created the plan from the design draft and seven-stage roadmap. Confirmed that implementation has yet to start.
+- 2026-12-29 — Added the progress update rule to project instructions and WSL personal context. Verified both references to PLAN.md and all 21 step IDs.
+- 2026-12-29 — Defined the pull request workflow in AGENTS.md. Each numbered phase is a milestone by default. GitHub CLI and the GitHub connector are unavailable in this session. Set up GitHub access before publishing the first milestone.
+- 2026-12-29 — Saved the milestone PR and merge workflow in the WSL personal context and verified it under Construction Task Management.
+- 2026-12-29 — 1.1 documented boundaries and checked the schema against the workflow and cross-project membership requirements.
+- 2026-12-29 — 1.2 built the Go API, added Compose and applied the migration twice on PostgreSQL 16.4. Local lint, unit, functional and E2E passed. Docker is unavailable locally.
+- 2026-12-29 — 1.3 checked the HTTP contract against the workflow, separating working probes from planned routes.
+- 2026-12-29 — Added the 5.1 workflow early to enforce lint, unit, functional and E2E checks on PRs. The four suites passed locally. GitHub execution remains pending.
+- 2026-12-29 — Validated the workflow with actionlint. Branch feat/service-foundation targets master. Open the PR when GitHub API access is available and verify all four checks on its latest commit before merging.

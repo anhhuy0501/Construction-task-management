@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+case ${1:-all} in
+  lint)
+    files=$(gofmt -l cmd internal tests)
+    if [[ -n $files ]]; then echo "$files"; exit 1; fi
+    go mod tidy -diff
+    go vet -tags functional ./...
+    staticcheck -tags functional ./...
+    ;;
+  unit) go test -count=1 -cover ./... ;;
+  functional) go test -count=1 -tags functional ./tests/functional/... ;;
+  e2e) bash tests/e2e/run.sh ;;
+  all) for suite in lint unit functional e2e; do "$0" "$suite"; done ;;
+  *) echo "Unknown suite" >&2; exit 2 ;;
+esac
