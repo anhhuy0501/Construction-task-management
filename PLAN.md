@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Review [PR #16](https://github.com/anhhuy0501/Construction-task-management/pull/16) and verify required CI checks and reviews before merge. Start 10.1 after reviewing the [logging design](docs/centralized-logging.md). KAN-5 was already Done when the four open tasks were added. Reconcile its status before delivery.
+Verify Docker ingestion on [PR #16](https://github.com/anhhuy0501/Construction-task-management/pull/16), then pair PDC and import the [dashboard](monitoring/logging/dashboard.json). Local Docker access, PDC credentials and Grafana Cloud access are pending. KAN-5 was already Done when the four open tasks were added.
 
 ## 1. Design and setup
 
@@ -168,3 +168,4 @@ Review [PR #16](https://github.com/anhhuy0501/Construction-task-management/pull/
 - 2026-12-29 — Confirmed PR #15 merged at 94b31d3 and KAN-26 is Done. Drafted the phase 10 design and verified KAN-27 through KAN-30 are To Do under KAN-5. Implementation remains pending. Local scripts/check stopped at missing gofmt.
 - 2026-12-29 — Opened draft PR #16 for design review. Relative Markdown links, staged diff checks and nine Python tests passed. Full local verification remains blocked by the missing Go toolchain.
 - 2026-12-29 — Restored Go 1.27.5 and Staticcheck v0.8.2 locally. scripts/check passed lint, unit, functional, e2e and coverage with isolated PostgreSQL 16.4. Go statement coverage was 378/415 (91.0843%).
+- 2026-12-29 — Implemented the phase 10 Compose overlay, SQL grants, Vector transform, PDC configuration and dashboard on PR #16. Native ClickHouse verified repeat initialization, denied cross-role operations, TTL and persistence. Vector replayed a real API request and synthetic events through stdin. The SQL lookup matched X-Request-ID, canaries were absent, and retry restored one pending row after restart. Three Vector tests and scripts/check passed (380/415, 91.5663%). Docker ingestion and Cloud acceptance remain pending.

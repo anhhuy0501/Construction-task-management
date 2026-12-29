@@ -1,6 +1,6 @@
 # Centralized logging design
 
-Phase 10 proposes an opt-in logging stack for local development. The existing
+Phase 10 provides an opt-in logging stack for local development. The existing
 [operations guide](operations.md) still applies. PostgreSQL remains the source
 of truth for tasks and history. Prometheus and local Grafana remain independent.
 
@@ -19,6 +19,75 @@ machine, so restrict Cloud access even when storage stays local. When WSL
 stops, historical queries also become unavailable. Recheck Free plan access
 during setup and stop before enabling any paid feature.
 
+## Run locally
+
+Use Docker Compose v2 on Linux with Docker socket access, Bash, OpenSSL,
+Python 3 and curl. Only enable this collector on a trusted development host.
+Vector can access the Docker API, including containers outside this project.
+Mounting the socket read-only does not restrict API calls. The project label
+filter controls ingestion, not permissions. Use a restricted proxy on shared
+hosts. No ClickHouse port is published.
+
+```sh
+scripts/logging init
+scripts/logging up
+docker compose up -d --build api
+scripts/logging smoke
+scripts/logging query
+```
+
+The helper uses the [logging overlay](../monitoring/logging/compose.yaml).
+It generates independent random credentials once in the ignored, private
+`monitoring/logging/.env`. Keep that file with the local volumes. Rerunning
+init preserves passwords. If rotating, update the corresponding ClickHouse
+account and consumers together. Reapplying init.sql preserves existing users.
+Never paste credentials or resolved Compose configuration into an issue.
+Use `scripts/logging config --quiet` to validate without printing secrets.
+
+Start the collector before a fresh migration. For an existing stack, skip
+rebuilding the API if it is already running. The smoke test looks up a new
+readiness request for up to 30 seconds. Expect new events only. For diagnosis
+use `scripts/logging ps` and `scripts/logging logs --tail=50 vector clickhouse`.
+Stop the logging services with `scripts/logging stop`. Keep the volumes.
+The services share the app's Compose project. Include the overlay when
+managing the whole stack and avoid removing orphan containers.
+
+## Connect Grafana Cloud Free
+
+1. In the target Grafana stack open Connections, Private data source
+   connections. Create a network and generate its signing token. Copy the
+   cluster and hosted Grafana ID from the supplied agent instructions.
+   In the repository root, add the following entries to the ignored `.env`.
+   Replace the placeholders privately and set file permissions to 0600.
+   This file is distinct from the generated database credentials.
+   ```dotenv
+   PDC_TOKEN=<signing token>
+   PDC_CLUSTER=<cluster>
+   PDC_HOSTED_GRAFANA_ID=<hosted Grafana ID>
+   ```
+2. Run `scripts/logging cloud`. Confirm the agent shows connected in that
+   network. Check `scripts/logging logs --tail=30 pdc` locally if needed.
+3. Install the official Grafana ClickHouse plugin in the stack and add a
+   data source. Select the PDC network, native protocol, host `clickhouse`,
+   port `9000`, database `observability`, user `grafana_reader`, and the
+   LOG_READER_PASSWORD from the generated file. The final hop is plaintext
+   inside the isolated Compose network. Leave TLS off for this hop.
+   Save and test. Restrict dashboard and data source access to trusted users.
+4. In Explore, use SQL mode and run the following query.
+   ```sql
+   SELECT ts, service, event, route, status, duration_ms, request_id
+   FROM observability.events ORDER BY ts DESC LIMIT 20
+   ```
+5. Import [dashboard.json](../monitoring/logging/dashboard.json) via
+   Dashboards → New → Import. Select this ClickHouse source in the dashboard
+   dropdown. If the UID already exists, choose a new UID to keep the existing
+   dashboard. Run `scripts/logging smoke`, paste its ID into Request ID
+   and confirm the latest events table shows GET /readyz and status 200.
+   Clear the field to see all recent events. Charts retain the service and
+   time filters independently of the request lookup.
+6. To disconnect, stop the agent, revoke the signing token and remove the
+   Cloud data source. Do not expose ClickHouse to the Internet as a fallback.
+
 ## 10.1 Storage (KAN-27)
 
 Add a logging profile with pinned images, a private Compose network, health
@@ -27,29 +96,8 @@ Bootstrap the schema idempotently with a separate administrator. Give Vector
 INSERT and Grafana SELECT only on the events table. Test grants with the
 actual clients and restrict query time and rows returned.
 
-Proposed schema for the existing [request logger](../internal/httpapi/metrics.go)
-and service events follows.
-
-```sql
-CREATE TABLE IF NOT EXISTS observability.events
-(
-    ts DateTime64(3, 'UTC'),
-    service LowCardinality(String),
-    level LowCardinality(String),
-    event LowCardinality(String),
-    request_id String DEFAULT '',
-    method LowCardinality(String) DEFAULT '',
-    route LowCardinality(String) DEFAULT '',
-    status Nullable(UInt16),
-    duration_ms Nullable(UInt64),
-    project_id Nullable(Int64),
-    task_id Nullable(Int64)
-)
-ENGINE = MergeTree
-PARTITION BY toYYYYMMDD(ts)
-ORDER BY (service, ts, request_id)
-TTL toDateTime(ts) + INTERVAL 7 DAY DELETE;
-```
+The [schema and grants](../monitoring/logging/init.sql) map the fields from
+the [request logger](../internal/httpapi/metrics.go).
 
 Seven days is a development default. TTL deletion runs during merges and
 does not cap disk use. Track volume size and Docker log rotation separately.

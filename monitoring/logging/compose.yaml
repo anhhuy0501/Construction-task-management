@@ -1,0 +1,52 @@
+services:
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8.3.66
+    profiles: [logging]
+    environment:
+      CLICKHOUSE_USER: log_admin
+      CLICKHOUSE_PASSWORD: ${LOG_ADMIN_PASSWORD:?Run scripts/logging init}
+      CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"
+    volumes:
+      - log_data:/var/lib/clickhouse
+    networks: [logs]
+    healthcheck:
+      test: ["CMD-SHELL", "clickhouse-client --user log_admin --query 'SELECT 1'"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+    restart: unless-stopped
+  vector:
+    image: timberio/vector:0.49.0-debian
+    profiles: [logging]
+    environment:
+      LOG_PROJECT: ${COMPOSE_PROJECT_NAME}
+      VECTOR_PASSWORD: ${LOG_WRITER_PASSWORD:?Run scripts/logging init}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./monitoring/logging/vector.yaml:/etc/vector/vector.yaml:ro
+      - ./monitoring/logging/sanitize.vrl:/etc/vector/sanitize.vrl:ro
+      - vector_data:/var/lib/vector
+    networks: [logs]
+    command: ["--config", "/etc/vector/vector.yaml"]
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    restart: unless-stopped
+  pdc:
+    image: grafana/pdc-agent:0.0.72
+    profiles: [cloud]
+    networks: [logs, tunnel]
+    environment:
+      GCLOUD_PDC_SIGNING_TOKEN: ${PDC_TOKEN:-}
+      GCLOUD_HOSTED_GRAFANA_ID: ${PDC_HOSTED_GRAFANA_ID:-}
+    command:
+      - -cluster=${PDC_CLUSTER:-}
+      - -ssh-flag=-o PermitRemoteOpen=clickhouse:9000
+    restart: unless-stopped
+networks:
+  tunnel:
+  logs:
+    internal: true
+volumes:
+  log_data:
+  vector_data:

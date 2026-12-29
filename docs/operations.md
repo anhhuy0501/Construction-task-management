@@ -99,6 +99,6 @@ one notification. A separate run of 12 concurrent workflows on the same
 build drained in 2.95 seconds with 12 distinct task and event IDs. These times
 are local observations and depend on worker polling and retry scheduling.
 
-## Planned centralized logging
+## Centralized logging
 
-See the [centralized logging design](centralized-logging.md) for the proposed local pipeline and Grafana Cloud access.
+See the [centralized logging design](centralized-logging.md) for the optional local pipeline and Grafana Cloud access.

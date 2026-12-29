@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+umask 077
+config=monitoring/logging
+keys=$config/.env
+if [[ ${1:-} == init ]]; then
+  if [[ ! -f $keys ]]; then
+    (set -C
+     for role in ADMIN WRITER READER; do
+       password=$(openssl rand -hex 32)
+       printf 'LOG_%s_PASSWORD=%s\n' "$role" "$password"
+     done > "$keys")
+  fi
+  exit
+fi
+if [[ ! -f $keys ]]; then echo "Run scripts/logging init first" >&2; exit 1; fi
+while IFS='=' read -r name value; do
+  [[ $name =~ ^LOG_(ADMIN|WRITER|READER)_PASSWORD$ && $value =~ ^[0-9a-f]{64}$ ]] || exit 1
+  export "$name=$value"
+done < "$keys"
+: "${LOG_READER_PASSWORD:?Missing reader password}"
+compose() {
+  docker compose -f compose.yaml -f "$config/compose.yaml" --profile logging "$@"
+}
+case ${1:-} in
+  up)
+    compose up -d --wait clickhouse
+    compose exec -T clickhouse clickhouse-client --user log_admin --multiquery \
+      --param_writer="$LOG_WRITER_PASSWORD" --param_reader="$LOG_READER_PASSWORD" < "$config/init.sql"
+    compose up -d vector
+    ;;
+  cloud)
+    compose --profile cloud config --format json | python3 -c '
+import json, sys
+agent = json.load(sys.stdin)["services"]["pdc"]
+if not all(agent["environment"].values()) or "-cluster=" in agent["command"]:
+    sys.exit("Set PDC_TOKEN, PDC_CLUSTER and PDC_HOSTED_GRAFANA_ID in .env")'
+    compose --profile cloud up -d pdc
+    ;;
+  test)
+    compose run --rm --no-deps vector test /etc/vector/vector.yaml
+    ;;
+  smoke)
+    request=$(curl -fsS -D - -o /dev/null http://127.0.0.1:8080/readyz |
+      awk 'tolower($1) == "x-request-id:" {print $2}' | tr -d '\r')
+    [[ $request =~ ^[0-9a-f]{32}$ ]] || exit 1
+    for attempt in {1..30}; do
+      count=$(scripts/logging query "SELECT count() FROM observability.events
+        WHERE service='api' AND request_id='$request' AND status=200 AND route='GET /readyz'")
+      if [[ $count -gt 0 ]]; then
+        echo "Found request $request in ClickHouse ($count rows)"
+        exit
+      fi
+      sleep 1
+    done
+    echo "Missing request $request. Check scripts/logging logs vector" >&2
+    exit 1
+    ;;
+  query)
+    compose exec -T -e CLICKHOUSE_PASSWORD="$LOG_READER_PASSWORD" clickhouse \
+      clickhouse-client --user grafana_reader --query "${2:-SELECT * FROM observability.events ORDER BY ts DESC LIMIT 20}"
+    ;;
+  stop) compose --profile cloud stop pdc vector clickhouse ;;
+  logs|ps|config) compose --profile cloud "$@" ;;
+  *) echo 'Usage: scripts/logging init|up|test|smoke|cloud|query|logs|ps|stop' >&2; exit 2 ;;
+esac
