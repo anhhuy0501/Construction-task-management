@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Finish 10.3 by pairing PDC on the local Docker host, then verify 10.4 in Grafana Cloud. Docker socket access and Cloud credentials are pending. Keep [PR #16](https://github.com/anhhuy0501/Construction-task-management/pull/16) in draft until verification. KAN-5 was already Done when the four tasks were added.
+Finish 10.3 by testing the ClickHouse data source through the authenticated PDC agent in Grafana Cloud, then import and verify the dashboard for 10.4. Cloud UI access is pending. Keep [PR #16](https://github.com/anhhuy0501/Construction-task-management/pull/16) in draft until verification. KAN-5 was already Done when the four tasks were added.
 
 ## 1. Design and setup
 
@@ -170,3 +170,4 @@ Finish 10.3 by pairing PDC on the local Docker host, then verify 10.4 in Grafana
 - 2026-12-29 — Restored Go 1.27.5 and Staticcheck v0.8.2 locally. scripts/check passed lint, unit, functional, e2e and coverage with isolated PostgreSQL 16.4. Go statement coverage was 378/415 (91.0843%).
 - 2026-12-29 — Implemented the phase 10 Compose overlay, SQL grants, Vector transform, PDC configuration and dashboard on PR #16. Native ClickHouse verified repeat initialization, denied cross-role operations, TTL and persistence. Vector replayed a real API request and synthetic events through stdin. The SQL lookup matched X-Request-ID, canaries were absent, and retry restored one pending row after restart. Three Vector tests and scripts/check passed (380/415, 91.5663%). Docker ingestion and Cloud acceptance remain pending.
 - 2026-12-29 — Completed 10.1 and 10.2. After fixing the executable bit, the [Docker smoke test](https://github.com/anhhuy0501/Construction-task-management/actions/runs/52490631093/job/162387601567) on af8403f passed Vector tests, startup, schema initialization and API request lookup through the reader account. Both local environment files are ignored. Cloud acceptance remains pending.
+- 2026-12-29 — Partial 10.3. Used sg docker for local Docker access. PDC authenticated and established remote forwarding. The first smoke test timed out, then three consecutive runs passed. A reader query found all four GET /readyz requests with status 200. Cloud data source and dashboard verification remain pending.
