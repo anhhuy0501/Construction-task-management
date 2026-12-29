@@ -40,6 +40,11 @@ INSERT INTO memberships VALUES (1,1,'crew'),(1,2,'manager'),(2,2,'manager')`)
 	const body = `{"assignee_id":1,"description":"Frame","location":"L3","due_date":"2027-01-15"}`
 	call("", "", "", 401)
 	call("bad", "", "", 401)
+	call("worker", "/0/tasks", "", 400)
+	call("worker", path+"/invalid", "", 400)
+	for _, query := range []string{"status=%zz", "status=OPEN&status=DONE", "status=UNKNOWN", "assignee_id=0", "extra=1"} {
+		call("worker", path+"?"+query, "", 422)
+	}
 	if got := call("worker", "", "", 200); got != `[{"id":1,"name":"A","role":"crew"}]` {
 		t.Fatal(got)
 	}
@@ -63,5 +68,20 @@ INSERT INTO memberships VALUES (1,1,'crew'),(1,2,'manager'),(2,2,'manager')`)
 	err = db.QueryRow(`SELECT (SELECT count(*) FROM tasks)=1 AND (SELECT count(*) FROM task_history)=1 AND EXISTS(SELECT FROM task_history WHERE actor_id=2 AND version=1 AND new_status='OPEN' AND task_id=1)`).Scan(&ok)
 	if err != nil || !ok {
 		t.Fatal("unexpected assignment history", err)
+	}
+
+	// Simulate unavailable tables in this test's isolated schema.
+	for _, failure := range []struct{ query, path string }{
+		{"ALTER TABLE tasks RENAME TO unavailable_tasks", path},
+		{"ALTER TABLE projects RENAME TO unavailable_projects", ""},
+		{"ALTER TABLE memberships RENAME TO unavailable_memberships", path},
+		{"ALTER TABLE users RENAME TO unavailable_users", ""},
+	} {
+		if _, err := db.Exec(failure.query); err != nil {
+			t.Fatal(err)
+		}
+		if got := call("worker", failure.path, "", 500); got != `{"error":"internal_error"}` {
+			t.Fatalf("unexpected error response: %s", got)
+		}
 	}
 }

@@ -13,6 +13,20 @@ case ${1:-all} in
     go test -count=1 -cover ./... ;;
   functional) go test -count=1 -tags functional ./tests/functional/... ;;
   e2e) bash tests/e2e/run.sh ;;
-  all) for suite in lint unit functional e2e; do "$0" "$suite"; done ;;
+  coverage)
+    report=$(mktemp -d)
+    echo "Coverage directory $report"
+    go test -count=1 -tags functional -covermode=set -coverpkg=./cmd/...,./internal/... -coverprofile="$report/tests.out" ./...
+    GOCOVERDIR="$report" bash tests/e2e/run.sh
+    go tool covdata textfmt -i="$report" -o="$report/e2e.out"
+    result=0
+    python3 scripts/coverage_gate.py "$report" | tee "$report/summary" || result=$?
+    go tool cover -html="$report/coverage.out" -o "$report/coverage.html"
+    if [[ -n ${GITHUB_STEP_SUMMARY:-} ]]; then
+      cat "$report/summary" >> "$GITHUB_STEP_SUMMARY"
+      cp "$report/coverage.html" "$RUNNER_TEMP/coverage.html"
+    fi
+    exit "$result" ;;
+  all) for suite in lint unit functional e2e coverage; do "$0" "$suite"; done ;;
   *) echo "Unknown suite" >&2; exit 2 ;;
 esac

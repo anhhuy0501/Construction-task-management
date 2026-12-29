@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Create the 2.2 ticket and implement workflow transitions and history on feat/inspection-transitions. No known blockers.
+Verify KAN-7 CI and master merge rules, then resume 2.2 on feat/inspection-transitions.
 
 ## 1. Design and setup
 
@@ -35,6 +35,7 @@ Create the 2.2 ticket and implement workflow transitions and history on feat/ins
 - [ ] 5.3 Build a release and verify deployment to staging.
 - [x] 5.4 Implement Jira sync and test lifecycle events with simulated Jira responses.
 - [x] 5.5 Verify live Jira comments on a linked PR and its confirmed merge.
+- [ ] 5.6 Require passing tests and Go statement coverage above 90% on every PR (KAN-7).
 
 ## 6. Operations
 
@@ -75,3 +76,4 @@ Create the 2.2 ticket and implement workflow transitions and history on feat/ins
 - 2026-12-29 — KAN-6 completed 2.1 with authenticated project listing, manager assignment, atomic initial history, task detail and filters. All four local scripts/check suites passed using native PostgreSQL. Compose verification awaits CI.
 - 2026-12-29 — Opened [PR #4](https://github.com/anhhuy0501/Construction-task-management/pull/4) for KAN-6. Verify all required suites on the final commit before merging.
 - 2026-12-29 — Verified PR #4 merged into master at 0d97e46b226787e6d1af4f8af3f26958408e780debc3f22bbed39eb2d7f4be2e after all eight push and PR checks passed on 4330b6a. Jira sync run 52450497132 succeeded. Read back KAN-6 as Done and KAN-5 as To Do.
+- 2026-12-29 — KAN-7 added combined Go coverage and failure-path tests. Local coverage reached 193/211 statements (91.47%). GitHub verification pending.
