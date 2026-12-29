@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Verify KAN-9 merge and Jira sync before 3.1.
+Verify stale decisions for 3.1.
 
 ## 1. Design and setup
 
@@ -84,3 +84,4 @@ Verify KAN-9 merge and Jira sync before 3.1.
 - 2026-12-29 — Verified PR #6 merged into master at cb4d15e67bddaf32e64296308d472ac1fe9fd67ab6eb6ec054de94223f313de8 with an identical tree to b7c9ce1. All six checks passed for both push and PR. Jira sync 52465173391 succeeded. Confirmed KAN-8 Done and KAN-5 To Do.
 - 2026-12-29 — KAN-9 completed 2.3. Rejected ambiguous credentials and verified project, role and assignee boundaries. scripts/check passed at 239/261 statements.
 - 2026-12-29 — Opened [PR #7](https://github.com/anhhuy0501/Construction-task-management/pull/7) for KAN-9. Await final checks.
+- 2026-12-29 — Verified Merge pull request #7 from anhhuy0501/feat/project-permissions at 1aea7dccebaaafc542e6d530ec0c4e5e3033f67f1bca911ec8d3698f07f14400 on master. Both GitHub suites passed. Jira sync 52465889292 succeeded. Confirmed KAN-9 Done and KAN-5 open.
