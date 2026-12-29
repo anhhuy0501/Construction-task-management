@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Open the KAN-26 PR, verify checks and reviews, then confirm merge and Jira sync.
+For [PR #15](https://github.com/anhhuy0501/Construction-task-management/pull/15) (KAN-26), verify checks and reviews, then confirm merge and Jira sync.
 
 ## 1. Design and setup
 
@@ -125,3 +125,4 @@ Open the KAN-26 PR, verify checks and reviews, then confirm merge and Jira sync.
 - 2026-12-29 — PR #14 run 52472457575 passed coverage and staging but Playwright could not install Chromium on Ubuntu 26.04. Pinned only the e2e runner to Ubuntu 24.04. Recheck both CI runs before merge.
 - 2026-12-29 — Added KAN-26 after verifying PR #14 is present on master at 7ba8508.
 - 2026-12-29 — Implemented 9.1 (KAN-26). scripts/check passed with 378/415 statements covered (91.08%). The browser test recovered a missed creation and synchronized both open dialogs through version six without Refresh. Functional tests verified rollback, project isolation and revoked credentials.
+- 2026-12-29 — Opened [PR #15](https://github.com/anhhuy0501/Construction-task-management/pull/15) against master. Go race tests passed. Await final CI checks and required reviews.
