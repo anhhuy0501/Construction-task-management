@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Verify final checks and merge KAN-7 PR #5, then resume 2.2 from updated master on feat/inspection-transitions.
+Create the 2.2 ticket and implement workflow transitions and history on feat/inspection-transitions. No known blockers.
 
 ## 1. Design and setup
 
@@ -78,3 +78,4 @@ Verify final checks and merge KAN-7 PR #5, then resume 2.2 from updated master o
 - 2026-12-29 — Verified PR #4 merged into master at 0d97e46b226787e6d1af4f8af3f26958408e780debc3f22bbed39eb2d7f4be2e after all eight push and PR checks passed on 4330b6a. Jira sync run 52450497132 succeeded. Read back KAN-6 as Done and KAN-5 as To Do.
 - 2026-12-29 — KAN-7 added combined Go coverage and failure-path tests. Local coverage reached 193/211 statements (91.47%). GitHub verification pending.
 - 2026-12-29 — 5.6 implemented in [PR #5](https://github.com/anhhuy0501/Construction-task-management/pull/5). Local scripts/check and actionlint passed. Verified active master ruleset 30766308 requires all five jobs and merge-gate. PR run 52451233404 published the coverage artifact and GitHub blocked merging while checks were pending.
+- 2026-12-29 — Verified PR #5 merged into master at bb4146ffe048e1acd028c157c9b1ec8013c2fc043f6f8f2948a8a305021c056e. All six jobs passed on both push and PR for e6d602c, including 193/211 statements (91.4692%). Jira sync 52451554036 succeeded. Confirmed KAN-7 Done and KAN-5 To Do.
