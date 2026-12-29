@@ -103,3 +103,4 @@ Verify phase 6 GitHub monitoring checks, merge and Jira sync before 7.1.
 - 2026-12-29 — KAN-19 completed 6.1. Functional metric samples, dashboard JSON and Compose config verified. GitHub E2E checks live scraping and dashboard loading.
 - 2026-12-29 — KAN-20 completed 6.2. TestMetrics passed request ID, healthy probes, missing migration 503 and independent liveness. Staging emitted JSON request and task logs.
 - 2026-12-29 — KAN-21 completed 6.3. Local release processed 12 concurrent approvals in 57.6 ms with inbox offline. Observed 12 pending and two attempts. Recovery took 2.96 s with zero pending and 12 unique notifications.
+- 2026-12-29 — Opened [PR #11](https://github.com/anhhuy0501/Construction-task-management/pull/11) for KAN-19, KAN-20, KAN-21. Await final checks.
