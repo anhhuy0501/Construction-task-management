@@ -49,3 +49,17 @@ Start with a single Go HTTP service and PostgreSQL. Keeping task updates and his
 Deliver the assignment and inspection workflow end to end. Use integration tests to verify that a correction preserves the original submission, a member of another project cannot read the task, and two simultaneous reviews produce exactly one decision and one history entry for that decision.
 
 Before deployment, document local setup and database migrations, add a database readiness check, and log request IDs with task IDs. Track request latency, failed requests, and edit conflicts separately so operators can distinguish service failures from concurrent updates.
+
+### Pull request coverage
+
+Run `scripts/check` with `TEST_DATABASE_URL` pointing to a disposable PostgreSQL
+database. Run `scripts/check coverage` for the coverage job alone. It combines
+Go unit, functional and E2E execution across `cmd/...` and `internal/...`.
+Each statement counts once, even if several suites execute it. Python tests
+run in the unit job and are outside the Go metric.
+
+The job prints the report directory. Open `coverage.html` there or download
+the coverage artifact from GitHub Actions. The job summary shows covered
+and total statements. The exact ratio must exceed 90% before rounding.
+Require lint, unit, functional, e2e, coverage and the aggregate merge-gate
+on master for manual and automatic merges.

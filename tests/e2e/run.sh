@@ -8,7 +8,11 @@ cleanup() {
   rm -rf "$tmp"
 }
 trap cleanup EXIT
-go build -o "$tmp/api" ./cmd/api
+build_flags=()
+if [[ -n ${GOCOVERDIR:-} ]]; then
+  build_flags=(-cover -covermode=set)
+fi
+go build "${build_flags[@]}" -o "$tmp/api" ./cmd/api
 "$tmp/api" migrate
 "$tmp/api" &
 pid=$!

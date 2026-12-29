@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Verify KAN-6 CI, merge and Jira sync, then start 2.2 on a new topic branch.
+Verify final checks and merge KAN-7 PR #5, then resume 2.2 from updated master on feat/inspection-transitions.
 
 ## 1. Design and setup
 
@@ -35,6 +35,7 @@ Verify KAN-6 CI, merge and Jira sync, then start 2.2 on a new topic branch.
 - [ ] 5.3 Build a release and verify deployment to staging.
 - [x] 5.4 Implement Jira sync and test lifecycle events with simulated Jira responses.
 - [x] 5.5 Verify live Jira comments on a linked PR and its confirmed merge.
+- [x] 5.6 Require passing tests and Go statement coverage above 90% on every PR (KAN-7).
 
 ## 6. Operations
 
@@ -74,3 +75,6 @@ Verify KAN-6 CI, merge and Jira sync, then start 2.2 on a new topic branch.
 - 2026-12-29 — 5.5 verified PR #3 merged at 467e7d7f547bc392981302fd600fa9dd922606ff85c92274200dbf31ee344a06 after local checks and all four GitHub suites passed. GitHub runs 52449206538 and 52449312095 posted comments 10000 and 10001 on KAN-5 after the title edit and merge. Read back both comments and confirmed the Epic stayed To Do. Implementation ticket transitions have only been tested with simulated Jira responses.
 - 2026-12-29 — KAN-6 completed 2.1 with authenticated project listing, manager assignment, atomic initial history, task detail and filters. All four local scripts/check suites passed using native PostgreSQL. Compose verification awaits CI.
 - 2026-12-29 — Opened [PR #4](https://github.com/anhhuy0501/Construction-task-management/pull/4) for KAN-6. Verify all required suites on the final commit before merging.
+- 2026-12-29 — Verified PR #4 merged into master at 0d97e46b226787e6d1af4f8af3f26958408e780debc3f22bbed39eb2d7f4be2e after all eight push and PR checks passed on 4330b6a. Jira sync run 52450497132 succeeded. Read back KAN-6 as Done and KAN-5 as To Do.
+- 2026-12-29 — KAN-7 added combined Go coverage and failure-path tests. Local coverage reached 193/211 statements (91.47%). GitHub verification pending.
+- 2026-12-29 — 5.6 implemented in [PR #5](https://github.com/anhhuy0501/Construction-task-management/pull/5). Local scripts/check and actionlint passed. Verified active master ruleset 30766308 requires all five jobs and merge-gate. PR run 52451233404 published the coverage artifact and GitHub blocked merging while checks were pending.
