@@ -2,7 +2,7 @@
 
 ## Resume here
 
-The Go API starts locally against PostgreSQL. Next up is 2.1 after the phase 1 PR. GitHub API access is needed to open it. Compose validation awaits Docker in CI.
+The Go API starts locally against PostgreSQL. Next up is 2.1 after the phase 1 PR. GitHub API access is needed to open it. Local Compose validation passed. GitHub CI is still required before merge.
 
 ## 1. Design and setup
 
@@ -57,3 +57,4 @@ The Go API starts locally against PostgreSQL. Next up is 2.1 after the phase 1 P
 - 2026-12-29 — 1.3 checked the HTTP contract against the workflow, separating working probes from planned routes.
 - 2026-12-29 — Added the 5.1 workflow early to enforce lint, unit, functional and E2E checks on PRs. The four suites passed locally. GitHub execution remains pending.
 - 2026-12-29 — Validated the workflow with actionlint. Branch feat/service-foundation targets master. Open the PR when GitHub API access is available and verify all four checks on its latest commit before merging.
+- 2026-12-29 — Verified Docker Engine 26.1.3 and Compose 2.27.1 in WSL. The Compose build succeeded, PostgreSQL became healthy, migrations exited successfully and GET /readyz returned 200. All four local suites passed with containerized PostgreSQL.
