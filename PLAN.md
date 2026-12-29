@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Start 10.1 after reviewing the [logging design](docs/centralized-logging.md). KAN-5 was already Done when the four open tasks were added. Reconcile its status before delivery.
+Review [PR #16](https://github.com/anhhuy0501/Construction-task-management/pull/16) and restore the local Go toolchain before merge. Start 10.1 after reviewing the [logging design](docs/centralized-logging.md). KAN-5 was already Done when the four open tasks were added. Reconcile its status before delivery.
 
 ## 1. Design and setup
 
@@ -166,3 +166,4 @@ Start 10.1 after reviewing the [logging design](docs/centralized-logging.md). KA
 - 2027-01-02 — Opened [PR #17](https://github.com/anhhuy0501/Construction-task-management/pull/17) against master. Await final checks and required reviews before merge.
 
 - 2026-12-29 — Confirmed PR #15 merged at 94b31d3 and KAN-26 is Done. Drafted the phase 10 design and verified KAN-27 through KAN-30 are To Do under KAN-5. Implementation remains pending. Local scripts/check stopped at missing gofmt.
+- 2026-12-29 — Opened draft PR #16 for design review. Relative Markdown links, staged diff checks and nine Python tests passed. Full local verification remains blocked by the missing Go toolchain.
