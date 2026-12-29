@@ -2,7 +2,7 @@
 
 ## Implemented probes
 
-GET /livez returns 200 with `{"status":"alive"}`. GET /readyz checks the initial database migration within two seconds. It returns 200 with `{"status":"ready"}` or 503 with `{"status":"unavailable"}`. Both are public JSON endpoints. POST returns 405.
+GET /livez returns 200 with `{"status":"alive"}`. GET /readyz checks the inbox database migration within two seconds. It returns 200 with `{"status":"ready"}` or 503 with `{"status":"unavailable"}`. Both are public JSON endpoints. POST returns 405.
 
 ## Business endpoints
 
@@ -10,6 +10,7 @@ Send an Authorization bearer token whose SHA-256 digest is stored in users.token
 
 | Method and path | Permission and input | Success |
 | --- | --- | --- |
+| GET /notifications | Authenticated recipient with current project membership | 200 approval notifications ordered by event_id, each with task_id and version |
 | GET /projects | Authenticated user | 200 list of memberships with project ID, name and role |
 | GET /projects/{project}/tasks | Member, optional status, assignee_id and due_date filters | 200 array of tasks |
 | POST /projects/{project}/tasks | Manager, assignment body below | 201 task in OPEN at version 1 |

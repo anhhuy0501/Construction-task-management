@@ -19,6 +19,7 @@ import (
 func New(db *sql.DB) http.Handler {
 	mux := probes(postgres.Ready(db))
 	handler := api{db}
+	mux.HandleFunc("GET /v1/notifications", handler.serve)
 	mux.HandleFunc("GET /v1/projects", handler.serve)
 	const path = "/v1/projects/{project}/tasks"
 	mux.HandleFunc("GET "+path, handler.serve)
@@ -105,6 +106,11 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		respond(w, 500, nil, err)
+		return
+	}
+	if r.Pattern == "GET /v1/notifications" {
+		list, err := postgres.Inbox(ctx, a.db, user)
+		respond(w, 200, list, err)
 		return
 	}
 	if r.PathValue("project") == "" {

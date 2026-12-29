@@ -41,9 +41,14 @@ func Advance(ctx context.Context, db *sql.DB, task Task, actor int64, next, reas
  UPDATE tasks SET status=$5,version=version+1
  WHERE project_id=$1 AND id=$2 AND version=$3 AND status=$4
  RETURNING project_id,id,status,version
-)
+), recorded AS (
 INSERT INTO task_history(project_id,task_id,version,actor_id,previous_status,new_status,reason)
 SELECT project_id,id,version,$6,$4,status,NULLIF($7,'') FROM changed
-RETURNING version,new_status`, task.Project, task.ID, task.Version, task.Status, next, actor, reason).Scan(&task.Version, &task.Status)
+RETURNING task_id,version,new_status
+), queued AS (
+ INSERT INTO outbox(task_id,version,payload)
+ SELECT task_id,version,jsonb_build_object('kind','approved','assignee_id',$8::bigint)
+ FROM recorded WHERE new_status='DONE'
+) SELECT version,new_status FROM recorded`, task.Project, task.ID, task.Version, task.Status, next, actor, reason, task.Assignee).Scan(&task.Version, &task.Status)
 	return task, err
 }

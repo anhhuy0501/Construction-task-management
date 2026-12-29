@@ -3,12 +3,15 @@
 package functional
 
 import (
+	"context"
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/anhhuy0501/Construction-task-management/internal/httpapi"
 	"github.com/anhhuy0501/Construction-task-management/internal/postgres"
@@ -194,5 +197,131 @@ func TestProjectPermissions(t *testing.T) {
 		if w.Code != 401 {
 			t.Fatalf("headers %v returned %d", headers, w.Code)
 		}
+	}
+}
+
+func submitted(t *testing.T) (*sql.DB, func(string, string, string, int) string) {
+	t.Helper()
+	db, call := setupAPI(t)
+	call("boss", "/1/tasks", `{"assignee_id":1,"description":"Frame","location":"L3","due_date":"2027-01-15"}`, 201)
+	call("worker", reviewPath, `{"action":"start","version":1}`, 200)
+	call("worker", reviewPath, `{"action":"submit","version":2}`, 200)
+	return db, call
+}
+
+const reviewPath = "/1/tasks/1/actions"
+const approve = `{"action":"approve","version":3}`
+const correct = `{"action":"correct","version":3,"reason":"Realign"}`
+
+func TestStaleDecision(t *testing.T) {
+	db, call := submitted(t)
+	before, err := postgres.Tasks(t.Context(), db, 1, postgres.Filter{ID: 1})
+	if err != nil || len(before) != 1 {
+		t.Fatal(before, err)
+	}
+	winner := call("boss", reviewPath, correct, 200)
+	if got := call("boss", reviewPath, approve, 409); got != `{"error":"stale_version"}` {
+		t.Fatal(got)
+	}
+	// Exercise the version guard even when a competing write followed the read.
+	if _, err := postgres.Advance(t.Context(), db, before[0], 2, "DONE", ""); !errors.Is(err, sql.ErrNoRows) {
+		t.Fatal(err)
+	}
+	if call("worker", "/1/tasks/1", "", 200) != winner {
+		t.Fatal("winner overwritten")
+	}
+	entries, err := postgres.History(t.Context(), db, before[0])
+	if err != nil || len(entries) != 4 || entries[3].Status != "IN_PROGRESS" || entries[3].Reason == nil || *entries[3].Reason != "Realign" {
+		t.Fatal(entries, err)
+	}
+}
+
+func TestApprovalEvent(t *testing.T) {
+	db, call := submitted(t)
+	call("boss", reviewPath, approve, 200)
+	call("boss", reviewPath, approve, 409)
+	var ok bool
+	if err := db.QueryRow(`SELECT count(*)=1 AND bool_and(task_id=1 AND version=4 AND payload->>'assignee_id'='1' AND delivered_at IS NULL) FROM outbox`).Scan(&ok); err != nil || !ok {
+		t.Fatal("invalid event", err)
+	}
+}
+
+func TestApprovalRollback(t *testing.T) {
+	db, call := submitted(t)
+	if _, err := db.Exec("ALTER TABLE outbox ADD CONSTRAINT fail_event CHECK(false)"); err != nil {
+		t.Fatal(err)
+	}
+	original := call("boss", "/1/tasks/1", "", 200)
+	call("boss", reviewPath, approve, 500)
+	if call("boss", "/1/tasks/1", "", 200) != original {
+		t.Fatal("approval escaped rollback")
+	}
+	var ok bool
+	if err := db.QueryRow("SELECT (SELECT count(*) FROM task_history)=3 AND NOT EXISTS(SELECT FROM outbox)").Scan(&ok); err != nil || !ok {
+		t.Fatal("partial approval", err)
+	}
+}
+
+func TestDelivery(t *testing.T) {
+	db, call := submitted(t)
+	call("boss", reviewPath, approve, 200)
+	exec := func(q string) {
+		t.Helper()
+		if _, err := db.Exec(q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	deliver := func(want, fail bool) {
+		t.Helper()
+		ok, err := postgres.Deliver(t.Context(), db)
+		if ok != want || (err != nil) != fail {
+			t.Fatal(ok, err)
+		}
+	}
+	exec("ALTER TABLE inbox RENAME TO offline")
+	deliver(false, true)
+	deliver(false, false)
+	exec("ALTER TABLE offline RENAME TO inbox; UPDATE outbox SET available_at=now()")
+	deliver(true, false)
+	exec("UPDATE outbox SET delivered_at=NULL,available_at=now()")
+	deliver(true, false)
+	deliver(false, false)
+	for token, want := range map[string]string{"worker": `[{"event_id":1,"task_id":1,"version":4}]`, "boss": "[]"} {
+		r := httptest.NewRequest("GET", "/v1/notifications", nil)
+		r.Header.Set("Authorization", "Bearer "+token)
+		w := httptest.NewRecorder()
+		httpapi.New(db).ServeHTTP(w, r)
+		if strings.TrimSpace(w.Body.String()) != want {
+			t.Fatal(w.Body)
+		}
+	}
+	var ok bool
+	if err := db.QueryRow("SELECT attempts=3 AND delivered_at IS NOT NULL FROM outbox").Scan(&ok); err != nil || !ok {
+		t.Fatal(err)
+	}
+	exec("ALTER TABLE inbox RENAME TO offline")
+	if _, err := postgres.Inbox(t.Context(), db, 1); err == nil {
+		t.Fatal("expected inbox error")
+	}
+	exec("ALTER TABLE outbox RENAME TO offline_queue")
+	deliver(false, true)
+}
+
+func TestWorker(t *testing.T) {
+	db, call := submitted(t)
+	call("boss", reviewPath, approve, 200)
+	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
+	done := make(chan struct{})
+	go func() { defer close(done); postgres.Work(ctx, db) }()
+	defer func() { cancel(); <-done }()
+	for {
+		var delivered bool
+		if err := db.QueryRowContext(ctx, "SELECT delivered_at IS NOT NULL FROM outbox").Scan(&delivered); err != nil {
+			t.Fatal(err)
+		}
+		if delivered {
+			return
+		}
+		time.Sleep(50 * time.Millisecond)
 	}
 }
