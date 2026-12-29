@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/anhhuy0501/Construction-task-management/internal/postgres"
+	"github.com/anhhuy0501/Construction-task-management/internal/workflow"
 )
 
 func New(db *sql.DB) http.Handler {
@@ -23,6 +24,8 @@ func New(db *sql.DB) http.Handler {
 	mux.HandleFunc("GET "+path, handler.serve)
 	mux.HandleFunc("GET "+path+"/{id}", handler.serve)
 	mux.HandleFunc("POST "+path, handler.serve)
+	mux.HandleFunc("POST "+path+"/{id}/actions", handler.serve)
+	mux.HandleFunc("GET "+path+"/{id}/history", handler.serve)
 	return mux
 }
 
@@ -124,7 +127,7 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		respond(w, 500, nil, err)
 		return
 	}
-	if r.Method == http.MethodPost {
+	if r.Method == http.MethodPost && r.PathValue("id") == "" {
 		if role != "manager" {
 			respond(w, 403, "forbidden", nil)
 			return
@@ -153,15 +156,20 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 		respond(w, 404, "not_found", nil)
 		return
 	}
-	respond(w, 200, list[0], nil)
+	switch {
+	case r.Method == http.MethodPost:
+		a.act(w, r, list[0], user, role)
+	case strings.HasSuffix(r.Pattern, "/history"):
+		entries, err := postgres.History(ctx, a.db, list[0])
+		respond(w, 200, entries, err)
+	default:
+		respond(w, 200, list[0], nil)
+	}
 }
 
 func (a api) assign(w http.ResponseWriter, r *http.Request, project, user int64) {
 	var input postgres.Assignment
-	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20))
-	dec.DisallowUnknownFields()
-	if dec.Decode(&input) != nil || dec.Decode(new(any)) != io.EOF {
-		respond(w, 400, "invalid_json", nil)
+	if !decode(w, r, &input) {
 		return
 	}
 	if input.Assignee <= 0 || strings.TrimSpace(input.Location) == "" || strings.TrimSpace(input.Description) == "" || !date(input.Due) {
@@ -174,4 +182,44 @@ func (a api) assign(w http.ResponseWriter, r *http.Request, project, user int64)
 		return
 	}
 	respond(w, 201, task, err)
+}
+
+func decode(w http.ResponseWriter, r *http.Request, input any) bool {
+	dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 1<<20))
+	dec.DisallowUnknownFields()
+	if dec.Decode(input) != nil || dec.Decode(new(any)) != io.EOF {
+		respond(w, 400, "invalid_json", nil)
+		return false
+	}
+	return true
+}
+
+func (a api) act(w http.ResponseWriter, r *http.Request, task postgres.Task, user int64, role string) {
+	var action workflow.Action
+	if !decode(w, r, &action) {
+		return
+	}
+	tr, ok := action.Transition()
+	if !ok {
+		respond(w, 422, "invalid_action", nil)
+		return
+	}
+	if (tr.Manager && role != "manager") || (!tr.Manager && task.Assignee != user) {
+		respond(w, 403, "forbidden", nil)
+		return
+	}
+	if task.Version != action.Version {
+		respond(w, 409, "stale_version", nil)
+		return
+	}
+	if task.Status != tr.From {
+		respond(w, 409, "invalid_transition", nil)
+		return
+	}
+	updated, err := postgres.Advance(r.Context(), a.db, task, user, tr.To, action.Reason)
+	if errors.Is(err, sql.ErrNoRows) {
+		respond(w, 409, "stale_version", nil)
+		return
+	}
+	respond(w, 200, updated, err)
 }
