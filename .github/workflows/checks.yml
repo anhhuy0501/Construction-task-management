@@ -9,7 +9,8 @@ permissions:
 jobs:
   check:
     name: ${{ matrix.suite }}
-    runs-on: ubuntu-latest
+    # The pinned Playwright Chromium build supports Ubuntu 24.04.
+    runs-on: ${{ matrix.suite == 'e2e' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     timeout-minutes: 15
     strategy:
       fail-fast: false

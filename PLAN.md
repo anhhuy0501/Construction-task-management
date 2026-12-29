@@ -118,3 +118,4 @@ All 25 steps are implemented. For [PR #14](https://github.com/anhhuy0501/Constru
 - 2026-12-29 — Added the demo UI to the roadmap. Checked the workflow against docs/api.md and confirmed that 8.1 is the only open step.
 - 2026-12-29 — Implemented 8.1 with React, TypeScript, Vite and embedded assets. A desktop manager and mobile-sized crew session completed six versions in headless Chromium against Go and disposable PostgreSQL 19. Verified invalid login, correction history and approval. scripts/check passed with 312/337 Go statements covered (92.58%). Docker access was unavailable locally.
 - 2026-12-29 — Opened [PR #14](https://github.com/anhhuy0501/Construction-task-management/pull/14) against master. Await the latest CI checks and required reviews before merging.
+- 2026-12-29 — PR #14 run 52472457575 passed coverage and staging but Playwright could not install Chromium on Ubuntu 26.04. Pinned only the e2e runner to Ubuntu 24.04. Recheck both CI runs before merge.
