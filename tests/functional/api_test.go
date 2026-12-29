@@ -25,7 +25,7 @@ INSERT INTO memberships VALUES (1,1,'crew'),(1,2,'manager'),(2,2,'manager')`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	api := httpapi.New(db)
+	api := httpapi.New(db, new(postgres.Feed))
 	call := func(token, path, body string, want int) string {
 		t.Helper()
 		method := "GET"
@@ -193,7 +193,7 @@ func TestProjectPermissions(t *testing.T) {
 			req.Header.Add("Authorization", v)
 		}
 		w := httptest.NewRecorder()
-		httpapi.New(db).ServeHTTP(w, req)
+		httpapi.New(db, new(postgres.Feed)).ServeHTTP(w, req)
 		if w.Code != 401 {
 			t.Fatalf("headers %v returned %d", headers, w.Code)
 		}
@@ -290,7 +290,7 @@ func TestDelivery(t *testing.T) {
 		r := httptest.NewRequest("GET", "/v1/notifications", nil)
 		r.Header.Set("Authorization", "Bearer "+token)
 		w := httptest.NewRecorder()
-		httpapi.New(db).ServeHTTP(w, r)
+		httpapi.New(db, new(postgres.Feed)).ServeHTTP(w, r)
 		if strings.TrimSpace(w.Body.String()) != want {
 			t.Fatal(w.Body)
 		}
@@ -328,7 +328,7 @@ func TestWorker(t *testing.T) {
 
 func TestMetrics(t *testing.T) {
 	db, _ := submitted(t)
-	api := httpapi.New(db)
+	api := httpapi.New(db, new(postgres.Feed))
 	fetch := func(method, path, body string, code int) string {
 		t.Helper()
 		req := httptest.NewRequest(method, path, strings.NewReader(body))

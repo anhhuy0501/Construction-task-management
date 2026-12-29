@@ -46,7 +46,7 @@ func run() error {
 	if addr == "" {
 		addr = ":8080"
 	}
-	srv := http.Server{Addr: addr, Handler: httpapi.New(db), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: time.Minute}
+	srv := http.Server{Addr: addr, Handler: httpapi.New(db, postgres.Listen(ctx, url)), ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 10 * time.Second, WriteTimeout: 15 * time.Second, IdleTimeout: time.Minute}
 	go postgres.Work(ctx, db)
 	done := make(chan error, 1)
 	go func() { done <- srv.ListenAndServe() }()

@@ -1,3 +1,4 @@
+import { watchProject } from "./events";
 import { useState, useEffect, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -53,7 +54,7 @@ async function api<T>(token: string, path: string, body?: object): Promise<T> {
       401: "Invalid access token. Sign in again.",
       403: "This action requires the assigned crew member or a manager.",
       404: "Project or task unavailable.",
-      409: "Task changed. Close this panel and refresh the board.",
+      409: "Task changed. Review the latest status before trying again.",
       422: "Check the assignment, date and project membership.",
     };
     throw new Error(
@@ -163,11 +164,34 @@ function Board({ project, token }: { project: Project; token: string }) {
   const [panel, setPanel] = useState<Task | "new">();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
+  const [liveStatus, setLiveStatus] = useState("");
+  // A REST response can arrive after a newer snapshot or a successful save.
+  function apply(updates: Task[]) {
+    setTasks((previous) => {
+      const tasks = new Map(previous.map((task) => [task.id, task]));
+      for (const task of updates) {
+        if ((tasks.get(task.id)?.version ?? 0) < task.version)
+          tasks.set(task.id, task);
+      }
+      return Array.from(tasks.values()).sort((a, b) => b.id - a.id);
+    });
+    setPanel((current) => {
+      if (!current || current === "new") return current;
+      return (
+        updates.find(
+          (t) => t.id === current.id && t.version > current.version,
+        ) ?? current
+      );
+    });
+  }
+  async function sync() {
+    apply(await api<Task[]>(token, path));
+  }
   async function load() {
     setBusy(true);
     setError("");
     try {
-      setTasks(await api<Task[]>(token, path));
+      await sync();
     } catch (e) {
       setError(String(e));
     } finally {
@@ -176,6 +200,7 @@ function Board({ project, token }: { project: Project; token: string }) {
   }
   useEffect(() => {
     void load();
+    return watchProject(token, project.id, sync, setLiveStatus);
   }, [project.id, token]);
   async function save(body: object) {
     if (!panel) return;
@@ -187,8 +212,8 @@ function Board({ project, token }: { project: Project; token: string }) {
         panel === "new" ? path : path + "/" + panel.id + "/actions",
         body,
       );
-      setTasks((old) => [updated, ...old.filter((t) => t.id !== updated.id)]);
-      setPanel(updated);
+      setPanel((current) => (current === "new" ? updated : current));
+      apply([updated]);
     } catch (e) {
       setError(String(e));
     } finally {
@@ -222,6 +247,7 @@ function Board({ project, token }: { project: Project; token: string }) {
           </button>
         )}
       </div>
+      {liveStatus && <p role="status">{liveStatus}</p>}
       {!panel && alert}
       <div className="board">
         {Object.entries(labels).map(([status, label]) => {
@@ -313,7 +339,7 @@ function Board({ project, token }: { project: Project; token: string }) {
               </form>
             ) : (
               <Details
-                key={panel.id + "-" + panel.version}
+                key={panel.id}
                 task={panel}
                 token={token}
                 path={path}
@@ -346,10 +372,22 @@ function Details({
   const [failed, setFailed] = useState(false);
   const [reason, setReason] = useState("");
   useEffect(() => {
+    let active = true;
+    setFailed(false);
     api<Entry[]>(token, path + "/" + t.id + "/history")
-      .then(setHistory)
-      .catch(() => setFailed(true));
-  }, [token, path, t.id]);
+      .then((entries) => {
+        if (active) setHistory(entries);
+      })
+      .catch(() => {
+        if (active) setFailed(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [token, path, t.id, t.version]);
+  useEffect(() => {
+    if (t.status !== "IN_REVIEW") setReason("");
+  }, [t.status]);
   function act(action: string) {
     save({
       action,

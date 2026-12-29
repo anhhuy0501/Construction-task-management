@@ -44,7 +44,7 @@ func TestConcurrentReview(t *testing.T) {
 	}
 	results := make(chan result, 2)
 	start := make(chan struct{})
-	for body, api := range map[string]http.Handler{approve: httpapi.New(db), correct: httpapi.New(second)} {
+	for body, api := range map[string]http.Handler{approve: httpapi.New(db, new(postgres.Feed)), correct: httpapi.New(second, new(postgres.Feed))} {
 		go func() {
 			r := httptest.NewRequest("POST", "/v1/projects"+reviewPath, strings.NewReader(body))
 			r.Header.Set("Authorization", "Bearer boss")

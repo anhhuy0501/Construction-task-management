@@ -20,7 +20,7 @@ import (
 //go:embed static
 var frontend embed.FS
 
-func New(db *sql.DB) http.Handler {
+func New(db *sql.DB, feed *postgres.Feed) http.Handler {
 	mux := probes(postgres.Ready(db))
 	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, frontend, "static/dist/index.html")
@@ -28,7 +28,8 @@ func New(db *sql.DB) http.Handler {
 	mux.HandleFunc("GET /assets/{file}", func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, frontend, "static/dist/assets/"+r.PathValue("file"))
 	})
-	handler := api{db}
+	handler := api{db, feed}
+	mux.HandleFunc(eventsRoute, handler.serve)
 	mux.HandleFunc("GET /v1/notifications", handler.serve)
 	mux.HandleFunc("GET /v1/projects", handler.serve)
 	const path = "/v1/projects/{project}/tasks"
@@ -40,7 +41,10 @@ func New(db *sql.DB) http.Handler {
 	return observe(mux, db)
 }
 
-type api struct{ db *sql.DB }
+type api struct {
+	db   *sql.DB
+	feed *postgres.Feed
+}
 
 func respond(w http.ResponseWriter, code int, data any, err error) {
 	if err != nil {
@@ -141,6 +145,10 @@ func (a api) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	if err != nil {
 		respond(w, 500, nil, err)
+		return
+	}
+	if r.Pattern == eventsRoute {
+		a.events(w, r, project, user, digest)
 		return
 	}
 	if r.Method == http.MethodPost && r.PathValue("id") == "" {
