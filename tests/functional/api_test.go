@@ -5,6 +5,7 @@ package functional
 import (
 	"database/sql"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http/httptest"
 	"strings"
@@ -194,5 +195,41 @@ func TestProjectPermissions(t *testing.T) {
 		if w.Code != 401 {
 			t.Fatalf("headers %v returned %d", headers, w.Code)
 		}
+	}
+}
+
+func submitted(t *testing.T) (*sql.DB, func(string, string, string, int) string) {
+	t.Helper()
+	db, call := setupAPI(t)
+	call("boss", "/1/tasks", `{"assignee_id":1,"description":"Frame","location":"L3","due_date":"2027-01-15"}`, 201)
+	call("worker", reviewPath, `{"action":"start","version":1}`, 200)
+	call("worker", reviewPath, `{"action":"submit","version":2}`, 200)
+	return db, call
+}
+
+const reviewPath = "/1/tasks/1/actions"
+const approve = `{"action":"approve","version":3}`
+const correct = `{"action":"correct","version":3,"reason":"Realign"}`
+
+func TestStaleDecision(t *testing.T) {
+	db, call := submitted(t)
+	before, err := postgres.Tasks(t.Context(), db, 1, postgres.Filter{ID: 1})
+	if err != nil || len(before) != 1 {
+		t.Fatal(before, err)
+	}
+	winner := call("boss", reviewPath, correct, 200)
+	if got := call("boss", reviewPath, approve, 409); got != `{"error":"stale_version"}` {
+		t.Fatal(got)
+	}
+	// Exercise the version guard even when a competing write followed the read.
+	if _, err := postgres.Advance(t.Context(), db, before[0], 2, "DONE", ""); !errors.Is(err, sql.ErrNoRows) {
+		t.Fatal(err)
+	}
+	if call("worker", "/1/tasks/1", "", 200) != winner {
+		t.Fatal("winner overwritten")
+	}
+	entries, err := postgres.History(t.Context(), db, before[0])
+	if err != nil || len(entries) != 4 || entries[3].Status != "IN_PROGRESS" || entries[3].Reason == nil || *entries[3].Reason != "Realign" {
+		t.Fatal(entries, err)
 	}
 }
