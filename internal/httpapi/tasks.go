@@ -218,7 +218,7 @@ func (a api) act(w http.ResponseWriter, r *http.Request, task postgres.Task, use
 		respond(w, 409, "stale_version", nil)
 		return
 	}
-	if task.Status != tr.From {
+	if !tr.Allows(task.Status) {
 		respond(w, 409, "invalid_transition", nil)
 		return
 	}
