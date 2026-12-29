@@ -16,7 +16,7 @@ Use a disposable local database. Start Compose as above, then create a new proje
 docker compose exec -T db psql -X -v ON_ERROR_STOP=1 -U tasks -d tasks < scripts/demo-ui.sql
 ```
 
-Open http://localhost:8080 in two tabs. Enter the manager token in one and the crew token in the other. Tokens stay in memory. Reloading signs you out. Use **Refresh** on the board after the other account makes changes.
+Open http://localhost:8080 in two tabs. Enter the manager token in one and the crew token in the other. Tokens stay in memory. Reloading signs you out. The board, open task and history update automatically across tabs. If the connection drops, the board reconnects and fetches the latest tasks. **Refresh** remains available for manual recovery.
 
 1. As manager, create a task using the printed crew ID.
 2. As crew, start work and submit for inspection.

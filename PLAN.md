@@ -2,7 +2,7 @@
 
 ## Resume here
 
-All 25 steps are implemented. For [PR #14](https://github.com/anhhuy0501/Construction-task-management/pull/14) (KAN-25), verify all checks and reviews, then confirm the merge and Jira sync. See the [runbook](docs/operations.md) for operation and rehearsal.
+Open the KAN-26 PR, verify checks and reviews, then confirm merge and Jira sync.
 
 ## 1. Design and setup
 
@@ -52,6 +52,10 @@ All 25 steps are implemented. For [PR #14](https://github.com/anhhuy0501/Constru
 ## 8. Demo UI
 
 - [x] 8.1 (KAN-25) Build a simple browser UI using the existing bearer-token API. Demonstrate a manager assigning a task, a crew member starting and submitting it, and the manager requesting a correction and approving the resubmission. Show the current role, task status, version and history.
+
+## 9. Real-time task updates
+
+- [x] 9.1 Stream committed task changes via PostgreSQL LISTEN/NOTIFY and authenticated SSE. Resync the board and open details across sessions (KAN-26).
 
 ## Progress log
 
@@ -119,3 +123,5 @@ All 25 steps are implemented. For [PR #14](https://github.com/anhhuy0501/Constru
 - 2026-12-29 — Implemented 8.1 with React, TypeScript, Vite and embedded assets. A desktop manager and mobile-sized crew session completed six versions in headless Chromium against Go and disposable PostgreSQL 19. Verified invalid login, correction history and approval. scripts/check passed with 312/337 Go statements covered (92.58%). Docker access was unavailable locally.
 - 2026-12-29 — Opened [PR #14](https://github.com/anhhuy0501/Construction-task-management/pull/14) against master. Await the latest CI checks and required reviews before merging.
 - 2026-12-29 — PR #14 run 52472457575 passed coverage and staging but Playwright could not install Chromium on Ubuntu 26.04. Pinned only the e2e runner to Ubuntu 24.04. Recheck both CI runs before merge.
+- 2026-12-29 — Added KAN-26 after verifying PR #14 is present on master at 7ba8508.
+- 2026-12-29 — Implemented 9.1 (KAN-26). scripts/check passed with 378/415 statements covered (91.08%). The browser test recovered a missed creation and synchronized both open dialogs through version six without Refresh. Functional tests verified rollback, project isolation and revoked credentials.

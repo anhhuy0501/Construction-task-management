@@ -17,9 +17,28 @@ test("manager and crew complete an inspection", async ({
   await login(manager, "invalid");
   await expect(manager.getByRole("alert")).toContainText("Invalid");
   await login(manager, process.env.MANAGER_TOKEN!);
+  // Simulate a dropped stream and hold the reconnect until a change is missed.
+  let resume!: () => void;
+  const offline = new Promise<void>((resolve) => {
+    resume = resolve;
+  });
+  let first = true;
+  await crew.route("**/events", async (route) => {
+    if (first) {
+      first = false;
+      await route.fulfill({
+        contentType: "text/event-stream",
+        body: "data: ready\n\n",
+      });
+      return;
+    }
+    await offline;
+    await route.continue();
+  });
   await login(crew, process.env.CREW_TOKEN!);
   await expect(crew.getByText("Task board")).toBeVisible();
   await expect(button(crew, "New task")).toHaveCount(0);
+  await expect(crew.getByText("Reconnecting to live updates…")).toBeVisible();
   const name = "Door frame " + Date.now();
   await button(manager, "New task").click();
   await manager.getByLabel("Description").fill(name);
@@ -30,29 +49,27 @@ test("manager and crew complete an inspection", async ({
   const version = (page: Page, n: number) =>
     expect(page.locator("dialog small")).toContainText("v" + n);
   await version(manager, 1);
-  async function refresh(page: Page, n: number) {
-    if (await page.locator("dialog").count())
-      await button(page, "Close").click();
-    await button(page, "Refresh").click();
-    await page.locator(".card").filter({ hasText: name }).click();
-    await version(page, n);
-  }
-  await refresh(crew, 1);
+  await expect(crew.getByText("Reconnecting to live updates…")).toBeVisible();
+  resume();
+  await crew.locator(".card").filter({ hasText: name }).click();
+  await version(crew, 1);
   await button(crew, "Start work").click();
   await version(crew, 2);
   await button(crew, "Submit for inspection").click();
   await version(crew, 3);
-  await refresh(manager, 3);
+  await version(manager, 3);
   await manager.getByLabel("Correction reason").fill("Realign frame");
   await button(manager, "Request correction").click();
   await version(manager, 4);
-  await refresh(crew, 4);
+  await version(crew, 4);
   await button(crew, "Submit for inspection").click();
   await version(crew, 5);
-  await refresh(manager, 5);
+  await version(manager, 5);
   await button(manager, "Approve").click();
   await expect(manager.locator("dialog small")).toContainText("Done · v6");
   await expect(manager.locator(".event")).toHaveCount(6);
   await expect(manager.locator(".event").nth(3)).toContainText("Realign frame");
+  await version(crew, 6);
+  await expect(crew.locator(".event")).toHaveCount(6);
   await crew.close();
 });
