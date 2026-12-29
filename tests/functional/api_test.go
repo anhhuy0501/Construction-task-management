@@ -325,3 +325,37 @@ func TestWorker(t *testing.T) {
 		time.Sleep(50 * time.Millisecond)
 	}
 }
+
+func TestMetrics(t *testing.T) {
+	db, _ := submitted(t)
+	api := httpapi.New(db)
+	fetch := func(method, path, body string, code int) string {
+		t.Helper()
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		req.Header.Set("Authorization", "Bearer boss")
+		w := httptest.NewRecorder()
+		api.ServeHTTP(w, req)
+		if w.Code != code || len(w.Header().Get("X-Request-ID")) != 32 {
+			t.Fatal(w.Code, w.Header())
+		}
+		return w.Body.String()
+	}
+	fetch("POST", "/v1/projects"+reviewPath, approve, 200)
+	fetch("POST", "/v1/projects"+reviewPath, approve, 409)
+	fetch("GET", "/readyz", "", 200)
+	if _, err := db.Exec("DELETE FROM schema_migrations WHERE name='002_inbox.sql'"); err != nil {
+		t.Fatal(err)
+	}
+	fetch("GET", "/readyz", "", 503)
+	fetch("GET", "/livez", "", 200)
+	got := fetch("GET", "/metrics", "", 200)
+	for _, sample := range []string{"tasks_request_duration_seconds_count 5", "tasks_request_duration_seconds_sum ", "tasks_errors_total 1", "tasks_conflicts_total 1", "tasks_notifications_pending 1"} {
+		if !strings.Contains(got, sample) {
+			t.Fatal(got)
+		}
+	}
+	if _, err := db.Exec("ALTER TABLE outbox RENAME TO offline"); err != nil {
+		t.Fatal(err)
+	}
+	fetch("GET", "/metrics", "", 503)
+}
