@@ -32,7 +32,7 @@ Action example
 {"action":"correct","version":3,"reason":"Realign frame"}
 ```
 
-Every action requires the last observed version. Use `start`, `submit`, `correct` or `approve`. Corrections require a nonblank reason. Omit the reason for other actions. Each successful action increments the version and appends a history entry in the same SQL statement. See the [transition table](../README.md#proposed-workflow).
+Every action requires the last observed version. Use `start`, `submit`, `correct` or `approve`. Corrections require a nonblank reason. Omit the reason for other actions. Each successful action increments the version and appends a history entry in the same SQL statement. See the [transition table](../README.md#workflow).
 
 Errors use a stable code, for example `{"error":"stale_version"}`. Return 400 for malformed input, 401 for absent or invalid credentials, 403 for insufficient permissions, 404 for inaccessible projects or absent tasks, 409 for stale versions or invalid transitions and 422 for invalid fields.
 

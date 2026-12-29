@@ -21,6 +21,11 @@ import (
 const base = "http://127.0.0.1:18083"
 
 func TestRelease(t *testing.T) {
+	t.Run("demo", func(t *testing.T) { exercise(t, 1) })
+	t.Run("load", func(t *testing.T) { exercise(t, 12) })
+}
+
+func exercise(t *testing.T, count int) {
 	ctx, cancel := context.WithTimeout(t.Context(), 60*time.Second)
 	defer cancel()
 	u, err := url.Parse(os.Getenv("TEST_DATABASE_URL"))
@@ -110,17 +115,43 @@ func TestRelease(t *testing.T) {
 		if err := request("manager", path, `{"assignee_id":1,"description":"Frame","location":"L3","due_date":"2027-01-15"}`, &task); err != nil {
 			return err
 		}
-		for i, action := range []string{"start", "submit", "approve"} {
-			actor := "crew"
-			if action == "approve" {
+		route := fmt.Sprintf("%s/%d", path, task.ID)
+		for i, action := range []string{"start", "submit", "correct", "submit", "approve"} {
+			actor, reason := "crew", ""
+			if action == "approve" || action == "correct" {
 				actor = "manager"
 			}
-			if err := request(actor, fmt.Sprintf("%s/%d/actions", path, task.ID), fmt.Sprintf(`{"action":%q,"version":%d}`, action, i+1), &task); err != nil {
+			if action == "correct" {
+				reason = `,"reason":"Realign frame"`
+			}
+			if err := request(actor, route+"/actions", fmt.Sprintf(`{"action":%q,"version":%d%s}`, action, i+1, reason), &task); err != nil {
 				return err
 			}
 		}
-		if task.Status != "DONE" || task.Version != 4 {
+		if task.Status != "DONE" || task.Version != 6 {
 			return fmt.Errorf("unexpected task %+v", task)
+		}
+		var history []postgres.Entry
+		if err := request("crew", route+"/history", "", &history); err != nil {
+			return err
+		}
+		states := []string{"OPEN", "IN_PROGRESS", "IN_REVIEW", "IN_PROGRESS", "IN_REVIEW", "DONE"}
+		if len(history) != len(states) {
+			return fmt.Errorf("incomplete history: %d", len(history))
+		}
+		for i, e := range history {
+			if e.Version != int64(i+1) || e.Status != states[i] || e.Actor != []int64{2, 1, 1, 2, 1, 2}[i] || e.Occurred.IsZero() {
+				return fmt.Errorf("unexpected entry %+v", e)
+			}
+			if i > 0 && (e.Previous == nil || *e.Previous != states[i-1]) {
+				return fmt.Errorf("broken history at %d", i)
+			}
+			if i == 3 && (e.Reason == nil || *e.Reason != "Realign frame") {
+				return fmt.Errorf("missing correction reason")
+			}
+			if count == 1 {
+				t.Logf("task=%d version=%d actor=%d status=%s", task.ID, e.Version, e.Actor, e.Status)
+			}
 		}
 		return nil
 	}
@@ -131,7 +162,7 @@ func TestRelease(t *testing.T) {
 		}
 	}
 	run("ALTER TABLE inbox RENAME TO offline")
-	const count = 12
+
 	start := time.Now()
 	results := make(chan error, count)
 	for range count {
@@ -142,7 +173,7 @@ func TestRelease(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	t.Logf("%d concurrent approvals in %s", count, time.Since(start))
+	t.Logf("approvals=%d elapsed=%s", count, time.Since(start))
 	for {
 		var pending, attempts int
 		if err := db.QueryRowContext(ctx, "SELECT count(*),coalesce(sum(attempts),0) FROM outbox WHERE delivered_at IS NULL").Scan(&pending, &attempts); err != nil {
@@ -172,7 +203,7 @@ func TestRelease(t *testing.T) {
 			ids := map[int64]bool{}
 			tasks := map[int64]bool{}
 			for _, n := range inbox {
-				if n.Version != 4 || ids[n.ID] || tasks[n.Task] {
+				if n.Version != 6 || ids[n.ID] || tasks[n.Task] {
 					t.Fatalf("unexpected notification %+v", n)
 				}
 				ids[n.ID] = true
