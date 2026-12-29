@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Implement 6.1 Prometheus and Grafana.
+Verify phase 6 GitHub monitoring checks, merge and Jira sync before 7.1.
 
 ## 1. Design and setup
 
@@ -39,9 +39,9 @@ Implement 6.1 Prometheus and Grafana.
 
 ## 6. Operations
 
-- [ ] 6.1 Track latency, errors, conflicts and pending notifications in Prometheus and Grafana.
-- [ ] 6.2 Add structured request and task logs, health checks and database readiness.
-- [ ] 6.3 Exercise concurrent load and notification outages. Record observed recovery.
+- [x] 6.1 Track latency, errors, conflicts and pending notifications in Prometheus and Grafana.
+- [x] 6.2 Add structured request and task logs, health checks and database readiness.
+- [x] 6.3 Exercise concurrent load and notification outages. Record observed recovery.
 
 ## 7. Documentation and demo
 
@@ -100,3 +100,6 @@ Implement 6.1 Prometheus and Grafana.
 - 2026-12-29 — KAN-17 completed 5.2. Actionlint, go mod verify and govulncheck passed locally. GitHub run 52466963747 passed the expanded gate including the security job.
 - 2026-12-29 — Opened [PR #10](https://github.com/anhhuy0501/Construction-task-management/pull/10) for KAN-16, KAN-17, KAN-18. Await final checks.
 - 2026-12-29 — Verified Merge pull request #10 from anhhuy0501/feat/release-staging at b2fa9532b1ff792de93a37ec67a932a061e83664eeb4a0e0f97dbc272184e301 on master. Both GitHub suites passed. Jira sync 52467540156 succeeded. Confirmed KAN-16, KAN-17, KAN-18 Done and KAN-5 open.
+- 2026-12-29 — KAN-19 completed 6.1. Functional metric samples, dashboard JSON and Compose config verified. GitHub E2E checks live scraping and dashboard loading.
+- 2026-12-29 — KAN-20 completed 6.2. TestMetrics passed request ID, healthy probes, missing migration 503 and independent liveness. Staging emitted JSON request and task logs.
+- 2026-12-29 — KAN-21 completed 6.3. Local release processed 12 concurrent approvals in 57.6 ms with inbox offline. Observed 12 pending and two attempts. Recovery took 2.96 s with zero pending and 12 unique notifications.

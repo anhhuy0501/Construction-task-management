@@ -27,7 +27,7 @@ func New(db *sql.DB) http.Handler {
 	mux.HandleFunc("POST "+path, handler.serve)
 	mux.HandleFunc("POST "+path+"/{id}/actions", handler.serve)
 	mux.HandleFunc("GET "+path+"/{id}/history", handler.serve)
-	return mux
+	return observe(mux, db)
 }
 
 type api struct{ db *sql.DB }
@@ -186,6 +186,9 @@ func (a api) assign(w http.ResponseWriter, r *http.Request, project, user int64)
 	if errors.Is(err, sql.ErrNoRows) {
 		respond(w, 422, "invalid_assignee", nil)
 		return
+	}
+	if rw, ok := w.(*response); ok {
+		rw.task = task.ID
 	}
 	respond(w, 201, task, err)
 }

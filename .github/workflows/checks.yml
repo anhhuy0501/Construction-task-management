@@ -31,6 +31,7 @@ jobs:
         run: |
           docker compose up -d --build api
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/readyz | grep -Fx '{"status":"ready"}'
+          bash tests/e2e/monitoring.sh
       - if: failure() && matrix.suite == 'e2e'
         run: docker compose logs
       - if: always() && matrix.suite == 'coverage' && !cancelled()

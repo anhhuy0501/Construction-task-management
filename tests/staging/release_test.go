@@ -124,19 +124,63 @@ func TestRelease(t *testing.T) {
 		}
 		return nil
 	}
-	if err := approve(); err != nil {
-		t.Fatal(err)
+	run := func(q string) {
+		t.Helper()
+		if _, err := db.ExecContext(ctx, q); err != nil {
+			t.Fatal(err)
+		}
 	}
-	for range 60 {
+	run("ALTER TABLE inbox RENAME TO offline")
+	const count = 12
+	start := time.Now()
+	results := make(chan error, count)
+	for range count {
+		go func() { results <- approve() }()
+	}
+	for range count {
+		if err := <-results; err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Logf("%d concurrent approvals in %s", count, time.Since(start))
+	for {
+		var pending, attempts int
+		if err := db.QueryRowContext(ctx, "SELECT count(*),coalesce(sum(attempts),0) FROM outbox WHERE delivered_at IS NULL").Scan(&pending, &attempts); err != nil {
+			t.Fatal(err)
+		}
+		if pending != count {
+			t.Fatalf("expected %d pending events, got %d", count, pending)
+		}
+		if attempts >= 2 {
+			t.Logf("inbox unavailable, pending=%d attempts=%d", pending, attempts)
+			break
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	start = time.Now()
+	run("ALTER TABLE offline RENAME TO inbox")
+	for {
 		var inbox []postgres.Notification
 		if err := request("crew", "notifications", "", &inbox); err != nil {
 			t.Fatal(err)
 		}
-		if len(inbox) == 1 && inbox[0].Task == 1 && inbox[0].Version == 4 {
-			t.Log("verified release readiness, approval and notification")
+		var pending int
+		if err := db.QueryRowContext(ctx, "SELECT count(*) FROM outbox WHERE delivered_at IS NULL").Scan(&pending); err != nil {
+			t.Fatal(err)
+		}
+		if len(inbox) == count && pending == 0 {
+			ids := map[int64]bool{}
+			tasks := map[int64]bool{}
+			for _, n := range inbox {
+				if n.Version != 4 || ids[n.ID] || tasks[n.Task] {
+					t.Fatalf("unexpected notification %+v", n)
+				}
+				ids[n.ID] = true
+				tasks[n.Task] = true
+			}
+			t.Logf("recovered in %s, pending=0, unique notifications=%d", time.Since(start), len(ids))
 			return
 		}
 		time.Sleep(100 * time.Millisecond)
 	}
-	t.Fatal("notification missing")
 }

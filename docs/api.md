@@ -35,3 +35,10 @@ Action example
 Every action requires the last observed version. Use `start`, `submit`, `correct` or `approve`. Corrections require a nonblank reason. Omit the reason for other actions. Each successful action increments the version and appends a history entry in the same SQL statement. See the [transition table](../README.md#proposed-workflow).
 
 Errors use a stable code, for example `{"error":"stale_version"}`. Return 400 for malformed input, 401 for absent or invalid credentials, 403 for insufficient permissions, 404 for inaccessible projects or absent tasks, 409 for stale versions or invalid transitions and 422 for invalid fields.
+
+## Operations
+
+Responses include X-Request-ID. Request logs contain route patterns, status,
+duration, project and task IDs. Restrict GET /metrics to the monitoring network.
+Prometheus reports request duration sum and count, 5xx errors, 409 conflicts
+and pending notifications. A failed backlog query returns 503.
