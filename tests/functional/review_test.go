@@ -79,3 +79,25 @@ func TestConcurrentReview(t *testing.T) {
 		t.Fatal(last, count)
 	}
 }
+
+func TestLostAcknowledgment(t *testing.T) {
+	db, call := submitted(t)
+	call("boss", reviewPath, approve, 200)
+	// Fail only the acknowledgement after the recipient commits.
+	if _, err := db.Exec("ALTER TABLE outbox ADD CONSTRAINT lost_ack CHECK(delivered_at IS NULL)"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := postgres.Deliver(t.Context(), db); err == nil {
+		t.Fatal("expected lost acknowledgement")
+	}
+	if _, err := db.Exec("ALTER TABLE outbox DROP CONSTRAINT lost_ack; UPDATE outbox SET available_at=now()"); err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := postgres.Deliver(t.Context(), db); !ok || err != nil {
+		t.Fatal(ok, err)
+	}
+	list, err := postgres.Inbox(t.Context(), db, 1)
+	if err != nil || len(list) != 1 || list[0].ID != 1 {
+		t.Fatal(list, err)
+	}
+}

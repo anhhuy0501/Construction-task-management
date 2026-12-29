@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Exercise lost acknowledgments and generate coverage for 4.3.
+Verify phase 4 merge and Jira sync, then start 5.1.
 
 ## 1. Design and setup
 
@@ -26,7 +26,7 @@ Exercise lost acknowledgments and generate coverage for 4.3.
 
 - [x] 4.1 Cover allowed and rejected transitions with table-driven Go tests.
 - [x] 4.2 Test correction history, cross-project access denial and simultaneous reviews. Verify one winning decision and one history entry for it.
-- [ ] 4.3 Test rollback and duplicate delivery, then generate a coverage report.
+- [x] 4.3 Test rollback and duplicate delivery, then generate a coverage report.
 
 ## 5. Delivery
 
@@ -92,3 +92,4 @@ Exercise lost acknowledgments and generate coverage for 4.3.
 - 2026-12-29 — Verified Merge pull request #8 from anhhuy0501/feat/reliable-notifications at f5fc725967be46f150adb4d60fd400833e5a3c8c9b9e1e654a8169e34e14f97a on master. Both GitHub suites passed. Jira sync 52466375401 succeeded. Confirmed KAN-10, KAN-11, KAN-12 Done and KAN-5 open.
 - 2026-12-29 — KAN-13 completed 4.1. Go workflow tests passed for 16 action and state combinations and malformed actions.
 - 2026-12-29 — KAN-14 completed 4.2. Ten PostgreSQL runs passed for concurrent decisions, one winning history entry, cross-project denial and correction history.
+- 2026-12-29 — KAN-15 completed 4.3. scripts/check passed with rollback and lost acknowledgment replay. Generated HTML coverage at 277/300 statements (92.3333%).
