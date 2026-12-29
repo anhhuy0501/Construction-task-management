@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Phase 1 is tracked in [PR #1](https://github.com/anhhuy0501/Construction-task-management/pull/1). Verify all four checks and required reviews on its latest commit before merging. Confirm the merge before closing KAN-4. Next implementation step is 2.1.
+Start 2.1 on feat/assignment-and-inspection. Phase 1 merged in [PR #1](https://github.com/anhhuy0501/Construction-task-management/pull/1). No known blockers.
 
 ## 1. Design and setup
 
@@ -64,3 +64,4 @@ Phase 1 is tracked in [PR #1](https://github.com/anhhuy0501/Construction-task-ma
 - 2026-12-29 — Verified GitHub access and opened PR #1 against master. All four local suites passed on 66991b1.
 - 2026-12-29 — PR #1 failed before tests because checkout v4 could not fetch SHA-256 refs. Updated checkout to v7.0.1. Local actionlint and scripts/check passed. Verify the new GitHub runs before merging.
 - 2026-12-29 — Checkout succeeded. Git tracked scripts/check as 100644 despite local execute permission. Recorded mode 100755 and verified all four suites from a clean Git export. Awaiting CI.
+- 2026-12-29 — Verified lint, unit, functional and E2E on f957436 for both push and PR. Confirmed PR #1 merged into master at 036d1b6e2b2d7a971820b078b92895e7175884d48b9914ee7d2b0b5c9cfb66d9 before transitioning KAN-4 to Done and verifying its parent KAN-5.
