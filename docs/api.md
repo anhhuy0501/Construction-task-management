@@ -4,9 +4,9 @@
 
 GET /livez returns 200 with `{"status":"alive"}`. GET /readyz checks the initial database migration within two seconds. It returns 200 with `{"status":"ready"}` or 503 with `{"status":"unavailable"}`. Both are public JSON endpoints. POST returns 405.
 
-## Planned business endpoints
+## Business endpoints
 
-Send an Authorization bearer token. Use JSON request bodies and ISO calendar dates. A user must belong to the project. Project and task IDs are positive integers. The routes below are relative to /v1.
+Actions and history retrieval are planned for step 2.2. Send an Authorization bearer token whose SHA-256 digest is stored in users.token_digest. Managers assign tasks to crew members of the same project. Use JSON request bodies and ISO calendar dates. A user must belong to the project. Project and task IDs are positive integers. The routes below are relative to /v1.
 
 | Method and path | Permission and input | Success |
 | --- | --- | --- |

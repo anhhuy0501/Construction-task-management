@@ -1,6 +1,6 @@
 # Construction Task Management
 
-A Go service for construction site assignments and inspection. The first milestone provides the HTTP probes, database schema and test pipeline. Business endpoints are planned.
+A Go service for construction site assignments and inspection. The first milestone provides the HTTP probes, database schema and test pipeline. Project listing, task assignment, filtering and detail are available under `/v1`.
 
 ## Local development
 

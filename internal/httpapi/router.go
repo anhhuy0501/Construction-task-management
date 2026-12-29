@@ -6,7 +6,7 @@ import (
 	"time"
 )
 
-func New(ready func(context.Context) error) http.Handler {
+func probes(ready func(context.Context) error) *http.ServeMux {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /livez", func(w http.ResponseWriter, r *http.Request) { status(w, 200, "alive") })
 	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {

@@ -4,6 +4,7 @@ package functional
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"os"
 	"strconv"
@@ -14,7 +15,7 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 )
 
-func TestSchema(t *testing.T) {
+func database(t *testing.T) *sql.DB {
 	url := os.Getenv("TEST_DATABASE_URL")
 	if url == "" {
 		t.Fatal("TEST_DATABASE_URL required")
@@ -23,7 +24,7 @@ func TestSchema(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	t.Cleanup(func() { db.Close() })
 	ctx, cancel := context.WithTimeout(t.Context(), 20*time.Second)
 	defer cancel()
 	db.SetMaxOpenConns(1)
@@ -31,11 +32,11 @@ func TestSchema(t *testing.T) {
 	if _, err = db.ExecContext(ctx, "CREATE SCHEMA "+schema+"; SET search_path TO "+schema); err != nil {
 		t.Fatal(err)
 	}
-	defer func() {
+	t.Cleanup(func() {
 		if _, err := db.ExecContext(context.Background(), "DROP SCHEMA "+schema+" CASCADE"); err != nil {
 			t.Error(err)
 		}
-	}()
+	})
 	if postgres.Ready(db)(ctx) == nil {
 		t.Fatal("empty schema reported ready")
 	}
@@ -47,6 +48,12 @@ func TestSchema(t *testing.T) {
 	if err = postgres.Ready(db)(ctx); err != nil {
 		t.Fatal(err)
 	}
+	return db
+}
+func TestSchema(t *testing.T) {
+	db := database(t)
+	ctx := t.Context()
+	var err error
 	_, err = db.ExecContext(ctx, `INSERT INTO projects(name) VALUES ('A'),('B');
 INSERT INTO users(name,token_digest) VALUES ('worker',decode(repeat('ab',32),'hex'));
 INSERT INTO memberships VALUES (1,1,'crew')`)
