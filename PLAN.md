@@ -2,7 +2,7 @@
 
 ## Resume here
 
-For [PR #17](https://github.com/anhhuy0501/Construction-task-management/pull/17) (KAN-31), verify checks, reviews and Jira sync before starting 12.1. Phase 10 is tracked separately in [PR #16](https://github.com/anhhuy0501/Construction-task-management/pull/16).
+Start 10.1 after reviewing the [logging design](docs/centralized-logging.md). KAN-5 was already Done when the four open tasks were added. Reconcile its status before delivery.
 
 ## 1. Design and setup
 
@@ -56,6 +56,13 @@ For [PR #17](https://github.com/anhhuy0501/Construction-task-management/pull/17)
 ## 9. Real-time task updates
 
 - [x] 9.1 Stream committed task changes via PostgreSQL LISTEN/NOTIFY and authenticated SSE. Resync the board and open details across sessions (KAN-26).
+
+## 10. Centralized logging
+
+- [ ] 10.1 [KAN-27](https://anhhuy0501.atlassian.net/browse/KAN-27) Provision local ClickHouse storage for project logs.
+- [ ] 10.2 [KAN-28](https://anhhuy0501.atlassian.net/browse/KAN-28) Collect and sanitize Docker Compose logs with Vector.
+- [ ] 10.3 [KAN-29](https://anhhuy0501.atlassian.net/browse/KAN-29) Connect Grafana Cloud Free to local ClickHouse through PDC.
+- [ ] 10.4 [KAN-30](https://anhhuy0501.atlassian.net/browse/KAN-30) Build and verify a Grafana Cloud dashboard for centralized logs.
 
 ## 11. Task transition domain
 
@@ -157,3 +164,5 @@ For [PR #17](https://github.com/anhhuy0501/Construction-task-management/pull/17)
 - 2026-12-29 — Opened [PR #15](https://github.com/anhhuy0501/Construction-task-management/pull/15) against master. Go race tests passed. Await final CI checks and required reviews.
 - 2027-01-02 — Completed 11.1 (KAN-31). Moved transition decisions out of HTTP and documented the migration. scripts/check passed against isolated PostgreSQL, including 383/422 Go statements (90.7583%).
 - 2027-01-02 — Opened [PR #17](https://github.com/anhhuy0501/Construction-task-management/pull/17) against master. Await final checks and required reviews before merge.
+
+- 2026-12-29 — Confirmed PR #15 merged at 94b31d3 and KAN-26 is Done. Drafted the phase 10 design and verified KAN-27 through KAN-30 are To Do under KAN-5. Implementation remains pending. Local scripts/check stopped at missing gofmt.
