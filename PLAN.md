@@ -2,7 +2,7 @@
 
 ## Resume here
 
-The Go API starts locally against PostgreSQL. Next up is 2.1 after the phase 1 PR. GitHub API access is needed to open it. Local Compose validation passed. GitHub CI is still required before merge.
+Open the Phase 1 PR from feat/service-foundation to master after GitHub API authentication. Link it here, verify all four checks and required reviews, then merge and verify the merge commit before closing KAN-4. Continue with 2.1.
 
 ## 1. Design and setup
 
@@ -58,3 +58,5 @@ The Go API starts locally against PostgreSQL. Next up is 2.1 after the phase 1 P
 - 2026-12-29 — Added the 5.1 workflow early to enforce lint, unit, functional and E2E checks on PRs. The four suites passed locally. GitHub execution remains pending.
 - 2026-12-29 — Validated the workflow with actionlint. Branch feat/service-foundation targets master. Open the PR when GitHub API access is available and verify all four checks on its latest commit before merging.
 - 2026-12-29 — Verified Docker Engine 26.1.3 and Compose 2.27.1 in WSL. The Compose build succeeded, PostgreSQL became healthy, migrations exited successfully and GET /readyz returned 200. All four local suites passed with containerized PostgreSQL.
+
+- 2026-12-29 — Reopened KAN-4 and verified In Progress because Phase 1 is still unmerged. Local scripts/check passed lint, unit, functional and E2E against disposable PostgreSQL. GitHub authentication is pending for PR creation and CI verification.

@@ -11,3 +11,7 @@ Use a topic branch for each milestone. By default, a milestone is one numbered p
 - Merge once checks pass and required reviews are satisfied. Prefer a merge commit when allowed. Verify the merged PR and report its URL and commit ID. If blocked, record the blocker and next action without bypassing repository protections.
 
 Every PR must pass lint, unit, functional and end-to-end tests on its latest commit before merge. Run scripts/check locally and verify the four GitHub Actions results. A skipped, missing or failing check blocks merge. Include test evidence in the PR.
+
+## Jira completion
+
+Reference the relevant Jira keys in the PR. Keep linked implementation tickets open until GitHub confirms the PR merged into the default branch. A checked plan step or passing CI alone is insufficient. Verify the merge commit and ticket scope before transitioning each fully delivered ticket to Done. Read back the status and report any failed transition. Keep the parent Epic open until its full scope is delivered.
