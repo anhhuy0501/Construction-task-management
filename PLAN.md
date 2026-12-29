@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Resume 2.1 on feat/assignment-and-inspection. Jira sync is live. Verify the first real implementation ticket transition after its qualifying merge.
+Verify KAN-6 CI, merge and Jira sync, then start 2.2 on a new topic branch.
 
 ## 1. Design and setup
 
@@ -12,7 +12,7 @@ Resume 2.1 on feat/assignment-and-inspection. Jira sync is live. Verify the firs
 
 ## 2. Assignment and inspection
 
-- [ ] 2.1 Implement project and task endpoints with assignment and filtering.
+- [x] 2.1 Implement project and task endpoints with assignment and filtering.
 - [ ] 2.2 Enforce the README transitions and record each change and correction reason atomically.
 - [ ] 2.3 Authenticate callers and enforce project membership, roles and assignee permissions.
 
@@ -72,3 +72,4 @@ Resume 2.1 on feat/assignment-and-inspection. Jira sync is live. Verify the firs
 - 2026-12-29 — PR #2 merged at eaf4e298364028449bbaaa801baebcbaee0b47c5c86a44648fe72eaea6ee2194 after all eight push and PR jobs passed. Manual run 52448887188 read PR #2 and skipped it because its title lacked a KAN key. Check automatic events after installation.
 - 2026-12-29 — [PR #3](https://github.com/anhhuy0501/Construction-task-management/pull/3) confirmed branch creation works after installation. Two pull_request_target runs failed at startup. Use same-repository pull_request events, including edits for keys added after opening, and keep checkout on the default branch.
 - 2026-12-29 — 5.5 verified PR #3 merged at 467e7d7f547bc392981302fd600fa9dd922606ff85c92274200dbf31ee344a06 after local checks and all four GitHub suites passed. GitHub runs 52449206538 and 52449312095 posted comments 10000 and 10001 on KAN-5 after the title edit and merge. Read back both comments and confirmed the Epic stayed To Do. Implementation ticket transitions have only been tested with simulated Jira responses.
+- 2026-12-29 — KAN-6 completed 2.1 with authenticated project listing, manager assignment, atomic initial history, task detail and filters. All four local scripts/check suites passed using native PostgreSQL. Compose verification awaits CI.

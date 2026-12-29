@@ -20,7 +20,7 @@ func TestProbes(t *testing.T) {
 	} {
 		t.Run(tc.path, func(t *testing.T) {
 			called := false
-			h := New(func(ctx context.Context) error {
+			h := probes(func(ctx context.Context) error {
 				called = true
 				if _, ok := ctx.Deadline(); !ok {
 					t.Fatal("missing deadline")
