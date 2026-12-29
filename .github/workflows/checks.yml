@@ -32,6 +32,20 @@ jobs:
           docker compose up -d --build api
           curl --retry 10 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/readyz | grep -Fx '{"status":"ready"}'
           bash tests/e2e/monitoring.sh
+      - if: matrix.suite == 'e2e'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Exercise the embedded UI
+        if: matrix.suite == 'e2e'
+        run: |
+          row=$(docker compose exec -T db psql -XAt -v ON_ERROR_STOP=1 -U tasks -d tasks < scripts/demo-ui.sql)
+          IFS='|' read -r MANAGER_TOKEN CREW_TOKEN CREW_ID <<< "$row"
+          export MANAGER_TOKEN CREW_TOKEN CREW_ID
+          cd web
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
       - if: failure() && matrix.suite == 'e2e'
         run: docker compose logs
       - if: always() && matrix.suite == 'coverage' && !cancelled()
@@ -48,6 +62,11 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci && npm run build
+        working-directory: web
       - name: Package Linux release
         run: |
           mkdir dist
