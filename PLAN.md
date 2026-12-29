@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Open the Phase 1 PR from feat/service-foundation to master after GitHub API authentication. Link it here, verify all four checks and required reviews, then merge and verify the merge commit before closing KAN-4. Continue with 2.1.
+Phase 1 is tracked in [PR #1](https://github.com/anhhuy0501/Construction-task-management/pull/1). Verify all four checks and required reviews on its latest commit before merging. Confirm the merge before closing KAN-4. Next implementation step is 2.1.
 
 ## 1. Design and setup
 
@@ -60,3 +60,5 @@ Open the Phase 1 PR from feat/service-foundation to master after GitHub API auth
 - 2026-12-29 — Verified Docker Engine 26.1.3 and Compose 2.27.1 in WSL. The Compose build succeeded, PostgreSQL became healthy, migrations exited successfully and GET /readyz returned 200. All four local suites passed with containerized PostgreSQL.
 
 - 2026-12-29 — Reopened KAN-4 and verified In Progress because Phase 1 is still unmerged. Local scripts/check passed lint, unit, functional and E2E against disposable PostgreSQL. GitHub authentication is pending for PR creation and CI verification.
+
+- 2026-12-29 — Verified GitHub access and opened PR #1 against master. All four local suites passed on 66991b1. GitHub checks pending on the plan update.
