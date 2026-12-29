@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Create the 2.3 ticket and audit authentication, membership, role and assignee enforcement on feat/project-permissions. No known blockers.
+Verify KAN-9 merge and Jira sync before 3.1.
 
 ## 1. Design and setup
 
@@ -14,7 +14,7 @@ Create the 2.3 ticket and audit authentication, membership, role and assignee en
 
 - [x] 2.1 Implement project and task endpoints with assignment and filtering.
 - [x] 2.2 Enforce the README transitions and record each change and correction reason atomically.
-- [ ] 2.3 Authenticate callers and enforce project membership, roles and assignee permissions.
+- [x] 2.3 Authenticate callers and enforce project membership, roles and assignee permissions.
 
 ## 3. Reliable updates and notifications
 
@@ -82,3 +82,4 @@ Create the 2.3 ticket and audit authentication, membership, role and assignee en
 - 2026-12-29 — KAN-8 completed 2.2 with inspection actions and ordered history. Local scripts/check passed including correction, resubmission, rollback and 239/261 statements (91.5709%).
 - 2026-12-29 — Opened [PR #6](https://github.com/anhhuy0501/Construction-task-management/pull/6) for KAN-8. Await all six GitHub checks on the final commit.
 - 2026-12-29 — Verified PR #6 merged into master at cb4d15e67bddaf32e64296308d472ac1fe9fd67ab6eb6ec054de94223f313de8 with an identical tree to b7c9ce1. All six checks passed for both push and PR. Jira sync 52465173391 succeeded. Confirmed KAN-8 Done and KAN-5 To Do.
+- 2026-12-29 — KAN-9 completed 2.3. Rejected ambiguous credentials and verified project, role and assignee boundaries. scripts/check passed at 239/261 statements.
