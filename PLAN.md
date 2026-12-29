@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Rehearse 7.3 on the release binary and record observations.
+All planned implementation steps are complete. Verify final PR checks, merge and Jira closure before archiving the milestone.
 
 ## 1. Design and setup
 
@@ -47,7 +47,7 @@ Rehearse 7.3 on the release binary and record observations.
 
 - [x] 7.1 Document setup, migrations, design decisions and recovery procedures.
 - [x] 7.2 Script approval during an outage, inspect retries, restore delivery and verify a single notification.
-- [ ] 7.3 Rehearse the demo and explain concurrency, failure handling and deployment trade-offs.
+- [x] 7.3 Rehearse the demo and explain concurrency, failure handling and deployment trade-offs.
 
 ## Progress log
 
@@ -107,3 +107,4 @@ Rehearse 7.3 on the release binary and record observations.
 - 2026-12-29 — Verified Merge pull request #11 from anhhuy0501/feat/operations at 1c38f2545cbb73dcd23d5e6f763ccf2c6c28c2e8f039c5f29f0287055605d9b3 on master. Both GitHub suites passed. Jira sync 52468039892 succeeded. Confirmed KAN-19, KAN-20, KAN-21 Done and KAN-5 open.
 - 2026-12-29 — KAN-22 completed 7.1. Documented local provisioning, migration and rollback decisions, monitoring and delivery recovery. Verified relative links and Compose config.
 - 2026-12-29 — KAN-23 completed 7.2. bash scripts/demo passed with six history versions, two failed attempts, one recovered notification and no pending events.
+- 2026-12-29 — KAN-24 completed 7.3. Rehearsed full correction history and outage on one and twelve workflows. Observed 4.98 s and 2.95 s recovery with one notification per task. Recorded trade-offs in docs/operations.md.

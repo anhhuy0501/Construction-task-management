@@ -87,3 +87,14 @@ replaying a delivery is safe. The SQL inbox provides one visible notification
 per event. An external receiver would need the same persistent event ID
 contract. Ephemeral staging validates the packaged binary against a fresh
 database. It cannot establish production capacity or validate a live upgrade.
+
+### Rehearsal results, 2026-12-29
+
+The Linux release test recorded OPEN, IN_PROGRESS, IN_REVIEW, IN_PROGRESS,
+IN_REVIEW and DONE at versions 1 through 6. It checked the original submission
+and the correction reason "Realign frame". While the inbox was unavailable
+the approval committed and one event remained pending after two attempts.
+After restoring the inbox the queue drained in 4.98 seconds. The crew saw
+one notification. A separate run of 12 concurrent workflows on the same
+build drained in 2.95 seconds with 12 distinct task and event IDs. These times
+are local observations and depend on worker polling and retry scheduling.
