@@ -1,0 +1,51 @@
+# Construction Task Management
+
+A Go service for construction site assignments and inspection. The first milestone provides the HTTP probes, database schema and test pipeline. Business endpoints are planned.
+
+## Local development
+
+Run `docker compose up --build -d` with Docker Compose v2. The migration job runs before the API. Check readiness with `curl -fsS http://localhost:8080/readyz`. Stop with `docker compose down`. The named volume retains data. Local credentials in Compose are for development only.
+
+For native development, install Go 1.27.5 and PostgreSQL 16. Set DATABASE_URL to a PostgreSQL connection URL, run `go run ./cmd/api migrate`, then `go run ./cmd/api`. HTTP_ADDR defaults to :8080. Add numbered SQL files under internal/postgres and keep applied migrations unchanged.
+
+## Pull request checks
+
+Install `go install honnef.co/go/tools/cmd/staticcheck@v0.8.2` and add `$(go env GOPATH)/bin` to PATH. With Bash and curl installed, run the following against a disposable local database. The E2E suite applies migrations and starts the binary on loopback port 18081.
+
+```sh
+docker compose up -d --wait db
+export TEST_DATABASE_URL=postgres://tasks:local@127.0.0.1:5432/tasks?sslmode=disable
+scripts/check
+```
+
+Run one suite with `scripts/check lint`, `scripts/check unit`, `scripts/check functional` or `scripts/check e2e`. All four must pass on the latest PR commit before merge. CI also builds and probes the Compose stack.
+
+See the [architecture](docs/architecture.md), [HTTP contract](docs/api.md) and [plan](PLAN.md).
+
+## Proposed workflow
+
+A site manager assigns a crew member to install door frames on level 3. The crew member starts the work and submits it for inspection. If a frame is misaligned, the manager records the reason and returns the task for correction. The crew member can then submit it again.
+
+| Action | Actor | From | To |
+| --- | --- | --- | --- |
+| Create and assign | Site manager | New task | `OPEN` |
+| Start work | Assignee | `OPEN` | `IN_PROGRESS` |
+| Request inspection | Assignee | `IN_PROGRESS` | `IN_REVIEW` |
+| Request correction with a reason | Site manager | `IN_REVIEW` | `IN_PROGRESS` |
+| Approve work | Site manager | `IN_REVIEW` | `DONE` |
+
+Each task belongs to one project and records its location, description, assignee, due date, status, and version. Project members can filter tasks by status, assignee, and due date.
+
+## Proposed backend design
+
+Start with a single Go HTTP service and PostgreSQL. Keeping task updates and history in one database allows both writes to succeed or fail together.
+
+- **Project access.** Check membership and role within the requested project. Scope every task lookup to that project.
+- **Concurrent edits.** Require the version the caller last read. Update only if that version still matches, then increment it. Return HTTP 409 on a stale edit so the caller can reload the task.
+- **Task history.** Append the actor, timestamp, previous status, new status, and any correction reason in the same transaction as the update.
+
+## Assignment milestone
+
+Deliver the assignment and inspection workflow end to end. Use integration tests to verify that a correction preserves the original submission, a member of another project cannot read the task, and two simultaneous reviews produce exactly one decision and one history entry for that decision.
+
+Before deployment, document local setup and database migrations, add a database readiness check, and log request IDs with task IDs. Track request latency, failed requests, and edit conflicts separately so operators can distinguish service failures from concurrent updates.

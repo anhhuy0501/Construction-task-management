@@ -1,0 +1,32 @@
+x-service: &service
+  build: .
+  environment:
+    DATABASE_URL: postgres://tasks:local@db/tasks?sslmode=disable
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: tasks
+      POSTGRES_PASSWORD: local
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: ["data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "tasks"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  migrate:
+    <<: *service
+    command: ["migrate"]
+    depends_on:
+      db:
+        condition: service_healthy
+  api:
+    <<: *service
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+volumes:
+  data:
