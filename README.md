@@ -22,7 +22,7 @@ Run one suite with `scripts/check lint`, `scripts/check unit`, `scripts/check fu
 
 See the [architecture](docs/architecture.md), [HTTP contract](docs/api.md) and [plan](PLAN.md).
 
-## Proposed workflow
+## Workflow
 
 A site manager assigns a crew member to install door frames on level 3. The crew member starts the work and submits it for inspection. If a frame is misaligned, the manager records the reason and returns the task for correction. The crew member can then submit it again.
 
@@ -36,19 +36,19 @@ A site manager assigns a crew member to install door frames on level 3. The crew
 
 Each task belongs to one project and records its location, description, assignee, due date, status, and version. Project members can filter tasks by status, assignee, and due date.
 
-## Proposed backend design
+## Backend design
 
-Start with a single Go HTTP service and PostgreSQL. Keeping task updates and history in one database allows both writes to succeed or fail together.
+Use a single Go HTTP service and PostgreSQL. Keeping task updates and history in one database allows both writes to succeed or fail together.
 
 - **Project access.** Check membership and role within the requested project. Scope every task lookup to that project.
 - **Concurrent edits.** Require the version the caller last read. Update only if that version still matches, then increment it. Return HTTP 409 on a stale edit so the caller can reload the task.
 - **Task history.** Append the actor, timestamp, previous status, new status, and any correction reason in the same transaction as the update.
 
-## Assignment milestone
+## Acceptance checks
 
-Deliver the assignment and inspection workflow end to end. Use integration tests to verify that a correction preserves the original submission, a member of another project cannot read the task, and two simultaneous reviews produce exactly one decision and one history entry for that decision.
+Integration tests verify that a correction preserves the original submission, a member of another project cannot read the task, and two simultaneous reviews produce exactly one decision and one history entry for that decision.
 
-Before deployment, document local setup and database migrations, add a database readiness check, and log request IDs with task IDs. Track request latency, failed requests, and edit conflicts separately so operators can distinguish service failures from concurrent updates.
+See the [operations runbook](docs/operations.md) for provisioning, migration safety, monitoring, recovery and the outage demo.
 
 ### Pull request coverage
 
