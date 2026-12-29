@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Verify phase 4 merge and Jira sync, then start 5.1.
+Verify phase 5 PR and sync, then implement 6.1.
 
 ## 1. Design and setup
 
@@ -30,9 +30,9 @@ Verify phase 4 merge and Jira sync, then start 5.1.
 
 ## 5. Delivery
 
-- [ ] 5.1 Run builds and tests in GitHub Actions.
-- [ ] 5.2 Add linting, security scans and merge checks.
-- [ ] 5.3 Build a release and verify deployment to staging.
+- [x] 5.1 Run builds and tests in GitHub Actions.
+- [x] 5.2 Add linting, security scans and merge checks.
+- [x] 5.3 Build a release and verify deployment to staging.
 - [x] 5.4 Implement Jira sync and test lifecycle events with simulated Jira responses.
 - [x] 5.5 Verify live Jira comments on a linked PR and its confirmed merge.
 - [x] 5.6 Require passing tests and Go statement coverage above 90% on every PR (KAN-7).
@@ -94,3 +94,8 @@ Verify phase 4 merge and Jira sync, then start 5.1.
 - 2026-12-29 — KAN-14 completed 4.2. Ten PostgreSQL runs passed for concurrent decisions, one winning history entry, cross-project denial and correction history.
 - 2026-12-29 — KAN-15 completed 4.3. scripts/check passed with rollback and lost acknowledgment replay. Generated HTML coverage at 277/300 statements (92.3333%).
 - 2026-12-29 — Opened [PR #9](https://github.com/anhhuy0501/Construction-task-management/pull/9) for KAN-13, KAN-14, KAN-15. Await final checks.
+- 2026-12-29 — Verified Merge pull request #9 from anhhuy0501/feat/workflow-verification at 4157a8b265a86786e7692ef33bb153cdbcff4523cf37a9b0cf7388d46e518e2c on master. Both GitHub suites passed. Jira sync 52466774909 succeeded. Confirmed KAN-13, KAN-14, KAN-15 Done and KAN-5 open.
+- 2026-12-29 — KAN-16 completed 5.1. GitHub run 52466963747 passed build, lint, unit, functional, E2E and coverage and uploaded the Linux archive.
+- 2026-12-29 — KAN-18 completed 5.3. GitHub run 52466963747 deployed the checksummed archive in disposable staging and verified migrations, readiness, approval and inbox delivery.
+- 2026-12-29 — KAN-17 completed 5.2. Actionlint, go mod verify and govulncheck passed locally. GitHub run 52466963747 passed the expanded gate including the security job.
+- 2026-12-29 — Opened [PR #10](https://github.com/anhhuy0501/Construction-task-management/pull/10) for KAN-16, KAN-17, KAN-18. Await final checks.

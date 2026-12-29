@@ -40,9 +40,73 @@ jobs:
           path: ${{ runner.temp }}/coverage.html
           if-no-files-found: error
 
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Package Linux release
+        run: |
+          mkdir dist
+          CGO_ENABLED=0 go build -trimpath -o dist/api ./cmd/api
+          cd dist
+          echo "$GITHUB_SHA" > REVISION
+          tar -czf "tasks-$GITHUB_SHA.tar.gz" api REVISION
+          sha256sum *.tar.gz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux-amd64
+          path: |
+            dist/*.tar.gz
+            dist/SHA256SUMS
+          if-no-files-found: error
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - run: go mod verify
+      - run: go install golang.org/x/vuln/cmd/govulncheck@v1.11.0
+      - run: govulncheck ./...
+
+  staging:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-linux-amd64
+          path: dist
+      - name: Deploy release to disposable staging
+        run: |
+          docker compose up -d --wait db
+          cd dist
+          sha256sum -c SHA256SUMS
+          tar -xzf "tasks-$GITHUB_SHA.tar.gz"
+          test "$(cat REVISION)" = "$GITHUB_SHA"
+          cd ..
+          go test -v -count=1 -tags staging ./tests/staging
+        env:
+          STAGING_API: ${{ github.workspace }}/dist/api
+          TEST_DATABASE_URL: postgres://tasks:local@127.0.0.1:5432/tasks?sslmode=disable
+
   merge-gate:
     runs-on: ubuntu-latest
-    needs: check
+    needs: [check, build, security, staging]
     if: always()
     steps:
-      - run: test "${{ needs.check.result }}" = success
+      - run: |
+          test "${{ needs.check.result }}" = success
+          test "${{ needs.build.result }}" = success
+          test "${{ needs.security.result }}" = success
+          test "${{ needs.staging.result }}" = success
