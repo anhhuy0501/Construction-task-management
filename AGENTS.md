@@ -15,3 +15,5 @@ Every PR must pass lint, unit, functional and end-to-end tests on its latest com
 ## Jira completion
 
 Reference the relevant Jira keys in the PR. Keep linked implementation tickets open until GitHub confirms the PR merged into the default branch. A checked plan step or passing CI alone is insufficient. Verify the merge commit and ticket scope before transitioning each fully delivered ticket to Done. Read back the status and report any failed transition. Keep the parent Epic open until its full scope is delivered.
+
+For Jira sync, put related work item keys in the PR title. After verifying scope, add one standalone `Completes: KAN-123` line per fully delivered ticket in the PR body, replacing the example key. Omit the line for partial work and Epics. Check the [Jira sync workflow](docs/jira-sync.md) result before attempting any manual transition.
