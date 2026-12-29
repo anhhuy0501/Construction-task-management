@@ -108,3 +108,4 @@ All planned implementation steps are complete. Verify final PR checks, merge and
 - 2026-12-29 — KAN-22 completed 7.1. Documented local provisioning, migration and rollback decisions, monitoring and delivery recovery. Verified relative links and Compose config.
 - 2026-12-29 — KAN-23 completed 7.2. bash scripts/demo passed with six history versions, two failed attempts, one recovered notification and no pending events.
 - 2026-12-29 — KAN-24 completed 7.3. Rehearsed full correction history and outage on one and twelve workflows. Observed 4.98 s and 2.95 s recovery with one notification per task. Recorded trade-offs in docs/operations.md.
+- 2026-12-29 — Opened [PR #12](https://github.com/anhhuy0501/Construction-task-management/pull/12) for KAN-22, KAN-23, KAN-24. Await final checks.
