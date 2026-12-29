@@ -93,3 +93,4 @@ Verify phase 4 merge and Jira sync, then start 5.1.
 - 2026-12-29 — KAN-13 completed 4.1. Go workflow tests passed for 16 action and state combinations and malformed actions.
 - 2026-12-29 — KAN-14 completed 4.2. Ten PostgreSQL runs passed for concurrent decisions, one winning history entry, cross-project denial and correction history.
 - 2026-12-29 — KAN-15 completed 4.3. scripts/check passed with rollback and lost acknowledgment replay. Generated HTML coverage at 277/300 statements (92.3333%).
+- 2026-12-29 — Opened [PR #9](https://github.com/anhhuy0501/Construction-task-management/pull/9) for KAN-13, KAN-14, KAN-15. Await final checks.
