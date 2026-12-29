@@ -6,7 +6,7 @@ GET /livez returns 200 with `{"status":"alive"}`. GET /readyz checks the initial
 
 ## Business endpoints
 
-Actions and history retrieval are planned for step 2.2. Send an Authorization bearer token whose SHA-256 digest is stored in users.token_digest. Managers assign tasks to crew members of the same project. Use JSON request bodies and ISO calendar dates. A user must belong to the project. Project and task IDs are positive integers. The routes below are relative to /v1.
+Send an Authorization bearer token whose SHA-256 digest is stored in users.token_digest. Managers assign tasks to crew members of the same project. Use JSON request bodies and ISO calendar dates. A user must belong to the project. Project and task IDs are positive integers. The routes below are relative to /v1.
 
 | Method and path | Permission and input | Success |
 | --- | --- | --- |
@@ -31,6 +31,6 @@ Action example
 {"action":"correct","version":3,"reason":"Realign frame"}
 ```
 
-Every action requires the last observed version. Corrections require a nonblank reason. See the [transition table](../README.md#proposed-workflow).
+Every action requires the last observed version. Use `start`, `submit`, `correct` or `approve`. Corrections require a nonblank reason. Omit the reason for other actions. Each successful action increments the version and appends a history entry in the same SQL statement. See the [transition table](../README.md#proposed-workflow).
 
 Errors use a stable code, for example `{"error":"stale_version"}`. Return 400 for malformed input, 401 for absent or invalid credentials, 403 for insufficient permissions, 404 for inaccessible projects or absent tasks, 409 for stale versions or invalid transitions and 422 for invalid fields.

@@ -3,14 +3,18 @@
 package functional
 
 import (
+	"database/sql"
+	"encoding/json"
+	"fmt"
 	"net/http/httptest"
 	"strings"
 	"testing"
 
 	"github.com/anhhuy0501/Construction-task-management/internal/httpapi"
+	"github.com/anhhuy0501/Construction-task-management/internal/postgres"
 )
 
-func TestAssignments(t *testing.T) {
+func setupAPI(t *testing.T) (*sql.DB, func(string, string, string, int) string) {
 	db := database(t)
 	_, err := db.Exec(`INSERT INTO projects(name) VALUES ('A'),('B');
 INSERT INTO users(name,token_digest) VALUES ('worker',sha256('worker')),('boss',sha256('boss'));
@@ -36,6 +40,10 @@ INSERT INTO memberships VALUES (1,1,'crew'),(1,2,'manager'),(2,2,'manager')`)
 		}
 		return strings.TrimSpace(w.Body.String())
 	}
+	return db, call
+}
+func TestAssignments(t *testing.T) {
+	db, call := setupAPI(t)
 	const path = "/1/tasks"
 	const body = `{"assignee_id":1,"description":"Frame","location":"L3","due_date":"2027-01-15"}`
 	call("", "", "", 401)
@@ -65,7 +73,7 @@ INSERT INTO memberships VALUES (1,1,'crew'),(1,2,'manager'),(2,2,'manager')`)
 		}
 	}
 	var ok bool
-	err = db.QueryRow(`SELECT (SELECT count(*) FROM tasks)=1 AND (SELECT count(*) FROM task_history)=1 AND EXISTS(SELECT FROM task_history WHERE actor_id=2 AND version=1 AND new_status='OPEN' AND task_id=1)`).Scan(&ok)
+	err := db.QueryRow(`SELECT (SELECT count(*) FROM tasks)=1 AND (SELECT count(*) FROM task_history)=1 AND EXISTS(SELECT FROM task_history WHERE actor_id=2 AND version=1 AND new_status='OPEN' AND task_id=1)`).Scan(&ok)
 	if err != nil || !ok {
 		t.Fatal("unexpected assignment history", err)
 	}
@@ -84,4 +92,74 @@ INSERT INTO memberships VALUES (1,1,'crew'),(1,2,'manager'),(2,2,'manager')`)
 			t.Fatalf("unexpected error response: %s", got)
 		}
 	}
+}
+
+func TestInspection(t *testing.T) {
+	db, call := setupAPI(t)
+	const path = "/1/tasks/1"
+	const actions = path + "/actions"
+	const history = path + "/history"
+	original := call("boss", "/1/tasks", `{"assignee_id":1,"description":"Frame","location":"L3","due_date":"2027-01-15"}`, 201)
+	call("boss", "/2/tasks/1/history", "", 404)
+	call("worker", actions, "{", 400)
+	call("worker", actions, `{"action":"unknown","version":1}`, 422)
+	call("worker", actions, `{"action":"start"}`, 422)
+	call("boss", actions, `{"action":"start","version":1}`, 403)
+	call("worker", actions, `{"action":"submit","version":1}`, 409)
+	call("worker", actions, `{"action":"start","version":2}`, 409)
+
+	exec := func(q string) {
+		t.Helper()
+		if _, err := db.Exec(q); err != nil {
+			t.Fatal(err)
+		}
+	}
+	exec("ALTER TABLE task_history ADD CONSTRAINT simulate_failure CHECK(version=1)")
+	call("worker", actions, `{"action":"start","version":1}`, 500)
+	if got := call("worker", path, "", 200); got != original {
+		t.Fatal("task changed after failed history write", got)
+	}
+	exec("ALTER TABLE task_history DROP CONSTRAINT simulate_failure")
+
+	states := []string{"OPEN", "IN_PROGRESS", "IN_REVIEW", "IN_PROGRESS", "IN_REVIEW", "DONE"}
+	for i, name := range []string{"start", "submit", "correct", "submit", "approve"} {
+		actor, extra := "worker", ""
+		if name == "correct" {
+			call("boss", actions, `{"action":"correct","version":3,"reason":"  "}`, 422)
+			extra = `,"reason":"Realign frame"`
+		}
+		body := fmt.Sprintf(`{"action":%q,"version":%d%s}`, name, i+1, extra)
+		if name == "correct" || name == "approve" {
+			call("worker", actions, body, 403)
+			actor = "boss"
+		}
+		got := call(actor, actions, body, 200)
+		var task postgres.Task
+		if json.Unmarshal([]byte(got), &task) != nil || task.Version != int64(i+2) || task.Status != states[i+1] {
+			t.Fatal(got)
+		}
+	}
+	call("boss", actions, `{"action":"approve","version":6}`, 409)
+	var entries []postgres.Entry
+	got := call("worker", history, "", 200)
+	if json.Unmarshal([]byte(got), &entries) != nil || len(entries) != len(states) {
+		t.Fatal(got)
+	}
+	for i, e := range entries {
+		if e.Actor != []int64{2, 1, 1, 2, 1, 2}[i] || e.Version != int64(i+1) || e.Status != states[i] || e.Occurred.IsZero() {
+			t.Fatal(got)
+		}
+		if i == 0 && e.Previous != nil || i > 0 && (e.Previous == nil || *e.Previous != states[i-1]) {
+			t.Fatal(got)
+		}
+		if i == 3 {
+			if e.Reason == nil || *e.Reason != "Realign frame" {
+				t.Fatal(got)
+			}
+		} else if e.Reason != nil {
+			t.Fatal(got)
+		}
+	}
+	exec("ALTER TABLE task_history RENAME TO unavailable_history")
+	call("boss", history, "", 500)
 }
