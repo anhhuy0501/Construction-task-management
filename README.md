@@ -63,3 +63,17 @@ the coverage artifact from GitHub Actions. The job summary shows covered
 and total statements. The exact ratio must exceed 90% before rounding.
 Require lint, unit, functional, e2e, coverage and the aggregate merge-gate
 on master for manual and automatic merges.
+
+### Release verification
+
+Each push to master or feat/** and each PR builds a Linux amd64 archive named
+for the checked-out GitHub SHA. Download the release-linux-amd64 artifact
+from the successful master run for that revision. Verify it with
+`sha256sum -c SHA256SUMS` before extraction. The staging job deploys the
+archive on an isolated runner with disposable PostgreSQL, checks the revision,
+runs migrations, and verifies readiness, approval and notification delivery.
+The process and database are disposable. No persistent staging host is required.
+
+The merge gate also requires the build, staging and security jobs. Security
+runs `go mod verify` and `govulncheck ./...` with the version pinned in
+.github/workflows/checks.yml.
