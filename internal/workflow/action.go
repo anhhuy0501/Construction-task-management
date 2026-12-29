@@ -29,3 +29,5 @@ func (a Action) Transition() (Transition, bool) {
 	}
 	return tr, ok && a.Version > 0
 }
+
+func (tr Transition) Allows(state string) bool { return tr.From == state }

@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Implement 4.1 transition tests.
+Verify simultaneous reviews and isolation for 4.2.
 
 ## 1. Design and setup
 
@@ -24,7 +24,7 @@ Implement 4.1 transition tests.
 
 ## 4. Automated verification
 
-- [ ] 4.1 Cover allowed and rejected transitions with table-driven Go tests.
+- [x] 4.1 Cover allowed and rejected transitions with table-driven Go tests.
 - [ ] 4.2 Test correction history, cross-project access denial and simultaneous reviews. Verify one winning decision and one history entry for it.
 - [ ] 4.3 Test rollback and duplicate delivery, then generate a coverage report.
 
@@ -90,3 +90,4 @@ Implement 4.1 transition tests.
 - 2026-12-29 — KAN-12 completed 3.3. Verified inbox outage, delayed retry and idempotent replay with scripts/check at 270/299 statements.
 - 2026-12-29 — Opened [PR #8](https://github.com/anhhuy0501/Construction-task-management/pull/8) for KAN-10, KAN-11, KAN-12. Await final checks.
 - 2026-12-29 — Verified Merge pull request #8 from anhhuy0501/feat/reliable-notifications at f5fc725967be46f150adb4d60fd400833e5a3c8c9b9e1e654a8169e34e14f97a on master. Both GitHub suites passed. Jira sync 52466375401 succeeded. Confirmed KAN-10, KAN-11, KAN-12 Done and KAN-5 open.
+- 2026-12-29 — KAN-13 completed 4.1. Go workflow tests passed for 16 action and state combinations and malformed actions.
