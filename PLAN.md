@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Verify phase 6 GitHub monitoring checks, merge and Jira sync before 7.1.
+Document setup and recovery for 7.1.
 
 ## 1. Design and setup
 
@@ -104,3 +104,4 @@ Verify phase 6 GitHub monitoring checks, merge and Jira sync before 7.1.
 - 2026-12-29 — KAN-20 completed 6.2. TestMetrics passed request ID, healthy probes, missing migration 503 and independent liveness. Staging emitted JSON request and task logs.
 - 2026-12-29 — KAN-21 completed 6.3. Local release processed 12 concurrent approvals in 57.6 ms with inbox offline. Observed 12 pending and two attempts. Recovery took 2.96 s with zero pending and 12 unique notifications.
 - 2026-12-29 — Opened [PR #11](https://github.com/anhhuy0501/Construction-task-management/pull/11) for KAN-19, KAN-20, KAN-21. Await final checks.
+- 2026-12-29 — Verified Merge pull request #11 from anhhuy0501/feat/operations at 1c38f2545cbb73dcd23d5e6f763ccf2c6c28c2e8f039c5f29f0287055605d9b3 on master. Both GitHub suites passed. Jira sync 52468039892 succeeded. Confirmed KAN-19, KAN-20, KAN-21 Done and KAN-5 open.
