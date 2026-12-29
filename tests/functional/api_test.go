@@ -233,3 +233,29 @@ func TestStaleDecision(t *testing.T) {
 		t.Fatal(entries, err)
 	}
 }
+
+func TestApprovalEvent(t *testing.T) {
+	db, call := submitted(t)
+	call("boss", reviewPath, approve, 200)
+	call("boss", reviewPath, approve, 409)
+	var ok bool
+	if err := db.QueryRow(`SELECT count(*)=1 AND bool_and(task_id=1 AND version=4 AND payload->>'assignee_id'='1' AND delivered_at IS NULL) FROM outbox`).Scan(&ok); err != nil || !ok {
+		t.Fatal("invalid event", err)
+	}
+}
+
+func TestApprovalRollback(t *testing.T) {
+	db, call := submitted(t)
+	if _, err := db.Exec("ALTER TABLE outbox ADD CONSTRAINT fail_event CHECK(false)"); err != nil {
+		t.Fatal(err)
+	}
+	original := call("boss", "/1/tasks/1", "", 200)
+	call("boss", reviewPath, approve, 500)
+	if call("boss", "/1/tasks/1", "", 200) != original {
+		t.Fatal("approval escaped rollback")
+	}
+	var ok bool
+	if err := db.QueryRow("SELECT (SELECT count(*) FROM task_history)=3 AND NOT EXISTS(SELECT FROM outbox)").Scan(&ok); err != nil || !ok {
+		t.Fatal("partial approval", err)
+	}
+}

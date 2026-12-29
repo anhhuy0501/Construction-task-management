@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Implement 3.2 atomic approval events.
+Implement 3.3 delivery and inbox deduplication.
 
 ## 1. Design and setup
 
@@ -19,7 +19,7 @@ Implement 3.2 atomic approval events.
 ## 3. Reliable updates and notifications
 
 - [x] 3.1 Reject stale versions with HTTP 409 and preserve the winning review.
-- [ ] 3.2 Save the approval and its notification event in one transaction.
+- [x] 3.2 Save the approval and its notification event in one transaction.
 - [ ] 3.3 Implement delivery retries and deduplicate notifications by event ID.
 
 ## 4. Automated verification
@@ -86,3 +86,4 @@ Implement 3.2 atomic approval events.
 - 2026-12-29 — Opened [PR #7](https://github.com/anhhuy0501/Construction-task-management/pull/7) for KAN-9. Await final checks.
 - 2026-12-29 — Verified Merge pull request #7 from anhhuy0501/feat/project-permissions at 1aea7dccebaaafc542e6d530ec0c4e5e3033f67f1bca911ec8d3698f07f14400 on master. Both GitHub suites passed. Jira sync 52465889292 succeeded. Confirmed KAN-9 Done and KAN-5 open.
 - 2026-12-29 — KAN-10 completed 3.1. Functional tests verified existing HTTP 409 and conditional updates preserve the winning correction and history.
+- 2026-12-29 — KAN-11 completed 3.2. Functional tests proved a single approval event and full rollback on forced outbox failure.
