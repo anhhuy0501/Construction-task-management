@@ -4,6 +4,8 @@ A Go service for construction site assignments and inspection. The first milesto
 
 ## Local development
 
+For optional [Grafana Cloud logging](docs/centralized-logging.md), start Vector before the API.
+
 Run `docker compose up --build -d` with Docker Compose v2. The migration job runs before the API. Check readiness with `curl -fsS http://localhost:8080/readyz`. Stop with `docker compose down`. The named volume retains data. Local credentials in Compose are for development only.
 
 For native development, install Go 1.27.5 and PostgreSQL 16. Set DATABASE_URL to a PostgreSQL connection URL, run `go run ./cmd/api migrate`, then `go run ./cmd/api`. HTTP_ADDR defaults to :8080. Add numbered SQL files under internal/postgres and keep applied migrations unchanged.

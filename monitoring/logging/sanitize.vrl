@@ -1,0 +1,35 @@
+service = .label."com.docker.compose.service"
+if !includes(["api", "migrate", "db"], service) { abort }
+ts = timestamp(.timestamp) ?? now()
+line = string(.message) ?? ""
+out = {"service": service, "level": "INFO", "event": "service"}
+if service == "db" {
+  if match(line, r'\b(ERROR|FATAL|PANIC):') { out.level = "ERROR" }
+  if match(line, r'\bWARNING:') { out.level = "WARN" }
+} else {
+  log, err = parse_json(line)
+  if err != null || !is_object(log) {
+    out.event = "unparsed"
+  } else {
+    ts = parse_timestamp(log.time, format: "%+") ?? ts
+    if includes(["INFO","WARN","ERROR","DEBUG"], log.level) { out.level = log.level }
+    if log.msg == "notification delivery failed" { out.event = "delivery_failure" }
+    if log.msg == "task listener disconnected, retrying" { out.event = "listener_retry" }
+    if log.msg == "api stopped" { out.event = "api_stopped" }
+    if log.msg == "request" && service == "api" {
+      out.event = "request"
+      if match(string(log.request_id) ?? "", r'^[a-f0-9]{32}$') { out.request_id = log.request_id }
+      if includes(["GET","POST","HEAD","OPTIONS","PATCH","PUT","DELETE"], log.method) { out.method = log.method }
+      if match(string(log.route) ?? "", r'^(GET|POST) /(livez|readyz|metrics|\{\$\}|assets/\{file\}|v1/(notifications|projects(/\{project\}/(events|tasks(/\{id\}(/(history|actions))?)?))?))$') {
+        out.route = log.route
+      }
+      status = int(log.status) ?? 0
+      if status >= 100 && status <= 599 { out.status = status }
+      if (int(log.duration_ms) ?? -1) >= 0 { out.duration_ms = log.duration_ms }
+      if (int(log.task_id) ?? 0) > 0 { out.task_id = log.task_id }
+      if (int(log.project_id) ?? 0) > 0 { out.project_id = log.project_id }
+    }
+  }
+}
+out.ts = ts
+. = out

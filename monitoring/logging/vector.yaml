@@ -1,0 +1,70 @@
+data_dir: /var/lib/vector
+sources:
+  docker:
+    type: docker_logs
+    include_labels:
+      - "com.docker.compose.project=${LOG_PROJECT:?Missing Compose project}"
+transforms:
+  sanitize:
+    type: remap
+    inputs: [docker]
+    file: /etc/vector/sanitize.vrl
+    drop_on_error: true
+sinks:
+  events:
+    type: clickhouse
+    inputs: [sanitize]
+    endpoint: http://clickhouse:8123
+    database: observability
+    table: events
+    date_time_best_effort: true
+    auth:
+      strategy: basic
+      user: vector_writer
+      password: "${VECTOR_PASSWORD:?Missing Vector password}"
+    batch:
+      timeout_secs: 1
+    buffer:
+      type: disk
+      max_size: 536870912
+      when_full: block
+tests:
+  - name: retain only safe request fields
+    inputs:
+      - insert_at: sanitize
+        type: log
+        log_fields:
+          label."com.docker.compose.service": api
+          message: '{"msg":"request","route":"GET /readyz","method":"GET","status":200,"request_id":"1234567890abcdef1234567890abcdef","authorization":"canary","task_id":0}'
+    outputs:
+      - extract_from: sanitize
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.route, "GET /readyz")
+              assert_eq!(.status, 200)
+              assert_eq!(.request_id, "1234567890abcdef1234567890abcdef")
+              assert!(!exists(.task_id))
+              assert!(!contains(encode_json(.), "canary"))
+  - name: suppress raw malformed lines
+    inputs:
+      - insert_at: sanitize
+        type: log
+        log_fields:
+          label."com.docker.compose.service": migrate
+          message: 'invalid canary'
+    outputs:
+      - extract_from: sanitize
+        conditions:
+          - type: vrl
+            source: |
+              assert_eq!(.event, "unparsed")
+              assert!(!contains(encode_json(.), "canary"))
+  - name: ignore unrelated services
+    inputs:
+      - insert_at: sanitize
+        type: log
+        log_fields:
+          label."com.docker.compose.service": pdc
+          message: 'canary'
+    no_outputs_from: [sanitize]

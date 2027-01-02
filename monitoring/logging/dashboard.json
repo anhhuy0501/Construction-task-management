@@ -1,0 +1,180 @@
+{
+  "uid": "ctm-logs",
+  "title": "Construction · service logs",
+  "schemaVersion": 39,
+  "timezone": "browser",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "refresh": "30s",
+  "panels": [
+    {
+      "id": 1,
+      "title": "Events by severity",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${logs}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${logs}"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT toStartOfMinute(ts) AS time, level, count() AS events FROM observability.events WHERE $__timeFilter(ts) AND service IN (${service:sqlstring}) GROUP BY time, level ORDER BY time",
+          "format": 0,
+          "queryType": "timeseries"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "HTTP 5xx",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${logs}"
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${logs}"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT toStartOfMinute(ts) AS time, 100.0 * countIf(status BETWEEN 500 AND 599) / count() AS value FROM observability.events WHERE $__timeFilter(ts) AND service IN (${service:sqlstring}) AND event = 'request' GROUP BY time ORDER BY time",
+          "format": 0,
+          "queryType": "timeseries"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Request latency · p95",
+      "type": "timeseries",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${logs}"
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${logs}"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT toStartOfMinute(ts) AS time, quantileExact(0.95)(duration_ms) AS value FROM observability.events WHERE $__timeFilter(ts) AND service IN (${service:sqlstring}) AND event = 'request' GROUP BY time ORDER BY time",
+          "format": 0,
+          "queryType": "timeseries"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Latest events · filter by request ID",
+      "type": "table",
+      "datasource": {
+        "type": "grafana-clickhouse-datasource",
+        "uid": "${logs}"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 24,
+        "h": 14
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "grafana-clickhouse-datasource",
+            "uid": "${logs}"
+          },
+          "editorType": "sql",
+          "rawSql": "SELECT ts, service, level, event, method, route, status, duration_ms, request_id, project_id, task_id FROM observability.events WHERE $__timeFilter(ts) AND service IN (${service:sqlstring}) AND (${request_id:sqlstring} = '' OR request_id = ${request_id:sqlstring}) ORDER BY ts DESC LIMIT 500",
+          "format": 1,
+          "queryType": "table"
+        }
+      ]
+    }
+  ],
+  "templating": {
+    "list": [
+      {
+        "name": "logs",
+        "type": "datasource",
+        "query": "grafana-clickhouse-datasource",
+        "label": "ClickHouse"
+      },
+      {
+        "name": "service",
+        "type": "custom",
+        "query": "api,db,migrate",
+        "multi": true,
+        "includeAll": true,
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "request_id",
+        "label": "Request ID",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "text": "",
+          "value": ""
+        }
+      }
+    ]
+  }
+}

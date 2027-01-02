@@ -2,7 +2,7 @@
 
 ## Resume here
 
-For [PR #17](https://github.com/anhhuy0501/Construction-task-management/pull/17) (KAN-31), verify checks, reviews and Jira sync before starting 12.1. Phase 10 is tracked separately in [PR #16](https://github.com/anhhuy0501/Construction-task-management/pull/16).
+Finish Cloud acceptance for 10.3 and 10.4 after [PR #16](https://github.com/anhhuy0501/Construction-task-management/pull/16). Verify PDC restrictions, disconnect and recovery, then compare live panels and request filters. Check Jira sync for merged PR #17 before 12.1.
 
 ## 1. Design and setup
 
@@ -56,6 +56,13 @@ For [PR #17](https://github.com/anhhuy0501/Construction-task-management/pull/17)
 ## 9. Real-time task updates
 
 - [x] 9.1 Stream committed task changes via PostgreSQL LISTEN/NOTIFY and authenticated SSE. Resync the board and open details across sessions (KAN-26).
+
+## 10. Centralized logging
+
+- [x] 10.1 [KAN-27](https://anhhuy0501.atlassian.net/browse/KAN-27) Provision local ClickHouse storage for project logs.
+- [x] 10.2 [KAN-28](https://anhhuy0501.atlassian.net/browse/KAN-28) Collect and sanitize Docker Compose logs with Vector.
+- [ ] 10.3 [KAN-29](https://anhhuy0501.atlassian.net/browse/KAN-29) Connect Grafana Cloud Free to local ClickHouse through PDC.
+- [ ] 10.4 [KAN-30](https://anhhuy0501.atlassian.net/browse/KAN-30) Build and verify a Grafana Cloud dashboard for centralized logs.
 
 ## 11. Task transition domain
 
@@ -157,3 +164,15 @@ For [PR #17](https://github.com/anhhuy0501/Construction-task-management/pull/17)
 - 2026-12-29 — Opened [PR #15](https://github.com/anhhuy0501/Construction-task-management/pull/15) against master. Go race tests passed. Await final CI checks and required reviews.
 - 2027-01-02 — Completed 11.1 (KAN-31). Moved transition decisions out of HTTP and documented the migration. scripts/check passed against isolated PostgreSQL, including 383/422 Go statements (90.7583%).
 - 2027-01-02 — Opened [PR #17](https://github.com/anhhuy0501/Construction-task-management/pull/17) against master. Await final checks and required reviews before merge.
+
+- 2026-12-29 — Confirmed PR #15 merged at 94b31d3 and KAN-26 is Done. Drafted the phase 10 design and verified KAN-27 through KAN-30 are To Do under KAN-5. Implementation remains pending. Local scripts/check stopped at missing gofmt.
+- 2026-12-29 — Opened draft PR #16 for design review. Relative Markdown links, staged diff checks and nine Python tests passed. Full local verification remains blocked by the missing Go toolchain.
+- 2026-12-29 — Restored Go 1.27.5 and Staticcheck v0.8.2 locally. scripts/check passed lint, unit, functional, e2e and coverage with isolated PostgreSQL 16.4. Go statement coverage was 378/415 (91.0843%).
+- 2026-12-29 — Implemented the phase 10 Compose overlay, SQL grants, Vector transform, PDC configuration and dashboard on PR #16. Native ClickHouse verified repeat initialization, denied cross-role operations, TTL and persistence. Vector replayed a real API request and synthetic events through stdin. The SQL lookup matched X-Request-ID, canaries were absent, and retry restored one pending row after restart. Three Vector tests and scripts/check passed (380/415, 91.5663%). Docker ingestion and Cloud acceptance remain pending.
+- 2026-12-29 — Completed 10.1 and 10.2. After fixing the executable bit, the [Docker smoke test](https://github.com/anhhuy0501/Construction-task-management/actions/runs/52490631093/job/162387601567) on af8403f passed Vector tests, startup, schema initialization and API request lookup through the reader account. Both local environment files are ignored. Cloud acceptance remains pending.
+- 2026-12-29 — Partial 10.3. Used sg docker for local Docker access. PDC authenticated and established remote forwarding. The first smoke test timed out, then three consecutive runs passed. A reader query found all four GET /readyz requests with status 200. Cloud data source and dashboard verification remain pending.
+- 2026-12-29 — Completed 10.3. Grafana MCP reported OK for cg8q5ns24v6rka with PDC enabled and grafana_reader targeting clickhouse:9000/observability.
+- 2026-12-29 — Partial 10.4. Deployed [Construction · service logs](https://indigomullet753.grafana.net/d/ctm-logs) version 1 via Grafana MCP. Read back all four panels and confirmed their SQL matches dashboard.json. Live results and request filtering remain unverified.
+- 2027-01-02 — Rebased PR #16 on master (7b5e7b2) and preserved phases 11–17. scripts/check passed with disposable PostgreSQL 16 and 383/422 statements (90.7583%). Three Vector tests passed. The first smoke lookup timed out after four days of uptime. Restarting Vector recovered that request and two new smoke checks passed. All three IDs occurred once. The cause of the delay is unknown.
+- 2027-01-02 — Reopened 10.3 after checking KAN-29 acceptance criteria. Grafana health passed again, but remote SQL restrictions and disconnect recovery remain unverified. For 10.4 the December traffic test recorded 90/90 successful requests locally. Cloud panel comparisons are pending.
+- 2027-01-02 — [CI e2e](https://github.com/anhhuy0501/Construction-task-management/actions/runs/53320362813) missed the first request after startup. The smoke helper now waits for the pinned Vector version to report API log attachment in its current run. bash -n, two smoke checks starting immediately after a Vector restart and scripts/check passed (383/422, 90.7583%).

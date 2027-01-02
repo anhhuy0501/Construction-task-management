@@ -37,6 +37,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Verify local log collection without Cloud credentials
+        if: matrix.suite == 'e2e'
+        run: |
+          scripts/logging init
+          scripts/logging test
+          scripts/logging up
+          scripts/logging smoke
       - name: Exercise the embedded UI
         if: matrix.suite == 'e2e'
         run: |
