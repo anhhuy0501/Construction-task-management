@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Finish 10.4 by comparing live panels with fixtures and filtering by a smoke request ID. Grafana MCP cannot execute panel queries. Keep [PR #16](https://github.com/anhhuy0501/Construction-task-management/pull/16) in draft until verification. KAN-5 was already Done when the four tasks were added.
+Finish Cloud acceptance for 10.3 and 10.4 after [PR #16](https://github.com/anhhuy0501/Construction-task-management/pull/16). Verify PDC restrictions, disconnect and recovery, then compare live panels and request filters. Check Jira sync for merged PR #17 before 12.1.
 
 ## 1. Design and setup
 
@@ -61,7 +61,7 @@ Finish 10.4 by comparing live panels with fixtures and filtering by a smoke requ
 
 - [x] 10.1 [KAN-27](https://anhhuy0501.atlassian.net/browse/KAN-27) Provision local ClickHouse storage for project logs.
 - [x] 10.2 [KAN-28](https://anhhuy0501.atlassian.net/browse/KAN-28) Collect and sanitize Docker Compose logs with Vector.
-- [x] 10.3 [KAN-29](https://anhhuy0501.atlassian.net/browse/KAN-29) Connect Grafana Cloud Free to local ClickHouse through PDC.
+- [ ] 10.3 [KAN-29](https://anhhuy0501.atlassian.net/browse/KAN-29) Connect Grafana Cloud Free to local ClickHouse through PDC.
 - [ ] 10.4 [KAN-30](https://anhhuy0501.atlassian.net/browse/KAN-30) Build and verify a Grafana Cloud dashboard for centralized logs.
 
 ## 11. Task transition domain
@@ -173,3 +173,5 @@ Finish 10.4 by comparing live panels with fixtures and filtering by a smoke requ
 - 2026-12-29 — Partial 10.3. Used sg docker for local Docker access. PDC authenticated and established remote forwarding. The first smoke test timed out, then three consecutive runs passed. A reader query found all four GET /readyz requests with status 200. Cloud data source and dashboard verification remain pending.
 - 2026-12-29 — Completed 10.3. Grafana MCP reported OK for cg8q5ns24v6rka with PDC enabled and grafana_reader targeting clickhouse:9000/observability.
 - 2026-12-29 — Partial 10.4. Deployed [Construction · service logs](https://indigomullet753.grafana.net/d/ctm-logs) version 1 via Grafana MCP. Read back all four panels and confirmed their SQL matches dashboard.json. Live results and request filtering remain unverified.
+- 2027-01-02 — Rebased PR #16 on master (7b5e7b2) and preserved phases 11–17. scripts/check passed with disposable PostgreSQL 16 and 383/422 statements (90.7583%). Three Vector tests passed. The first smoke lookup timed out after four days of uptime. Restarting Vector recovered that request and two new smoke checks passed. All three IDs occurred once. The cause of the delay is unknown.
+- 2027-01-02 — Reopened 10.3 after checking KAN-29 acceptance criteria. Grafana health passed again, but remote SQL restrictions and disconnect recovery remain unverified. For 10.4 the December traffic test recorded 90/90 successful requests locally. Cloud panel comparisons are pending.
