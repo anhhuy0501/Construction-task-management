@@ -2,7 +2,7 @@
 
 ## Resume here
 
-Open the KAN-31 PR against master and verify checks, reviews and Jira sync before starting 12.1. Phase 10 is tracked separately in [PR #16](https://github.com/anhhuy0501/Construction-task-management/pull/16).
+For [PR #17](https://github.com/anhhuy0501/Construction-task-management/pull/17) (KAN-31), verify checks, reviews and Jira sync before starting 12.1. Phase 10 is tracked separately in [PR #16](https://github.com/anhhuy0501/Construction-task-management/pull/16).
 
 ## 1. Design and setup
 
@@ -156,3 +156,4 @@ Open the KAN-31 PR against master and verify checks, reviews and Jira sync befor
 - 2026-12-29 — Implemented 9.1 (KAN-26). scripts/check passed with 378/415 statements covered (91.08%). The browser test recovered a missed creation and synchronized both open dialogs through version six without Refresh. Functional tests verified rollback, project isolation and revoked credentials.
 - 2026-12-29 — Opened [PR #15](https://github.com/anhhuy0501/Construction-task-management/pull/15) against master. Go race tests passed. Await final CI checks and required reviews.
 - 2027-01-02 — Completed 11.1 (KAN-31). Moved transition decisions out of HTTP and documented the migration. scripts/check passed against isolated PostgreSQL, including 383/422 Go statements (90.7583%).
+- 2027-01-02 — Opened [PR #17](https://github.com/anhhuy0501/Construction-task-management/pull/17) against master. Await final checks and required reviews before merge.
