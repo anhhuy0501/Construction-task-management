@@ -42,6 +42,21 @@ if not all(agent["environment"].values()) or "-cluster=" in agent["command"]:
     compose run --rm --no-deps vector test /etc/vector/vector.yaml
     ;;
   smoke)
+    # A running Vector container may still be discovering the API log stream.
+    api=$(compose ps -q api)
+    [[ -n $api ]] || { echo "API is not running" >&2; exit 1; }
+    started=$(docker inspect -f '{{.State.StartedAt}}' "$(compose ps -q vector)")
+    for attempt in {1..30}; do
+      if compose logs --since "$started" --no-color vector |
+        grep -F "Started watching for container logs. container_id=$api" >/dev/null; then
+        break
+      fi
+      if (( attempt == 30 )); then
+        echo "Vector did not attach to the API log stream" >&2
+        exit 1
+      fi
+      sleep 1
+    done
     request=$(curl -fsS -D - -o /dev/null http://127.0.0.1:8080/readyz |
       awk 'tolower($1) == "x-request-id:" {print $2}' | tr -d '\r')
     [[ $request =~ ^[0-9a-f]{32}$ ]] || exit 1
