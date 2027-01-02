@@ -2,7 +2,7 @@
 
 ## Resume here
 
-For [PR #15](https://github.com/anhhuy0501/Construction-task-management/pull/15) (KAN-26), verify checks and reviews, then confirm merge and Jira sync.
+For [PR #17](https://github.com/anhhuy0501/Construction-task-management/pull/17) (KAN-31), verify checks, reviews and Jira sync before starting 12.1. Phase 10 is tracked separately in [PR #16](https://github.com/anhhuy0501/Construction-task-management/pull/16).
 
 ## 1. Design and setup
 
@@ -56,6 +56,35 @@ For [PR #15](https://github.com/anhhuy0501/Construction-task-management/pull/15)
 ## 9. Real-time task updates
 
 - [x] 9.1 Stream committed task changes via PostgreSQL LISTEN/NOTIFY and authenticated SSE. Resync the board and open details across sessions (KAN-26).
+
+## 11. Task transition domain
+
+- [x] 11.1 [KAN-31](https://anhhuy0501.atlassian.net/browse/KAN-31) Document the [feature-first decision](docs/architecture.md#decision-001--organize-the-monolith-by-feature), extract task decisions and test error precedence.
+
+## 12. Task application
+
+- [ ] 12.1 Extract AdvanceTask with membership and conditional write interfaces. Test denied access and losing reviews with fakes.
+
+## 13. Task adapters
+
+- [ ] 13.1 Migrate assignment, reads and history. Isolate SQL and HTTP behind task adapters while preserving API and SSE behavior.
+
+## 14. Project and identity
+
+- [ ] 14.1 Extract membership and authentication providers. Test project isolation and token revocation.
+
+## 15. Notification
+
+- [ ] 15.1 Isolate delivery and inbox adapters. Verify atomic approval, rollback, retries and deduplication.
+
+## 16. Platform
+
+- [ ] 16.1 Wire services in cmd/api and consolidate shared configuration, database setup and telemetry. Verify probes, metrics and logs.
+
+## 17. Dependency checks
+
+- [ ] 17.1 Enforce inward dependencies in CI and verify all suites with aggregate Go coverage above 90%.
+
 
 ## Progress log
 
@@ -126,3 +155,5 @@ For [PR #15](https://github.com/anhhuy0501/Construction-task-management/pull/15)
 - 2026-12-29 — Added KAN-26 after verifying PR #14 is present on master at 7ba8508.
 - 2026-12-29 — Implemented 9.1 (KAN-26). scripts/check passed with 378/415 statements covered (91.08%). The browser test recovered a missed creation and synchronized both open dialogs through version six without Refresh. Functional tests verified rollback, project isolation and revoked credentials.
 - 2026-12-29 — Opened [PR #15](https://github.com/anhhuy0501/Construction-task-management/pull/15) against master. Go race tests passed. Await final CI checks and required reviews.
+- 2027-01-02 — Completed 11.1 (KAN-31). Moved transition decisions out of HTTP and documented the migration. scripts/check passed against isolated PostgreSQL, including 383/422 Go statements (90.7583%).
+- 2027-01-02 — Opened [PR #17](https://github.com/anhhuy0501/Construction-task-management/pull/17) against master. Await final checks and required reviews before merge.

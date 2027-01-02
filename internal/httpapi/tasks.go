@@ -14,7 +14,7 @@ import (
 	"time"
 
 	"github.com/anhhuy0501/Construction-task-management/internal/postgres"
-	"github.com/anhhuy0501/Construction-task-management/internal/workflow"
+	"github.com/anhhuy0501/Construction-task-management/internal/task/domain"
 )
 
 //go:embed static
@@ -222,28 +222,35 @@ func decode(w http.ResponseWriter, r *http.Request, input any) bool {
 }
 
 func (a api) act(w http.ResponseWriter, r *http.Request, task postgres.Task, user int64, role string) {
-	var action workflow.Action
+	var action struct {
+		Name    string `json:"action"`
+		Version int64  `json:"version"`
+		Reason  string `json:"reason"`
+	}
 	if !decode(w, r, &action) {
 		return
 	}
-	tr, ok := action.Transition()
-	if !ok {
+	current := domain.Task{Status: task.Status, Version: task.Version, Assignee: task.Assignee}
+	next, err := current.Next(domain.Action(action), user, role == "manager")
+	switch err {
+	case domain.ErrInvalidAction:
 		respond(w, 422, "invalid_action", nil)
 		return
-	}
-	if (tr.Manager && role != "manager") || (!tr.Manager && task.Assignee != user) {
+	case domain.ErrForbidden:
 		respond(w, 403, "forbidden", nil)
 		return
-	}
-	if task.Version != action.Version {
+	case domain.ErrStaleVersion:
 		respond(w, 409, "stale_version", nil)
 		return
-	}
-	if !tr.Allows(task.Status) {
+	case domain.ErrInvalidTransition:
 		respond(w, 409, "invalid_transition", nil)
 		return
+	case nil:
+	default:
+		respond(w, 500, nil, err)
+		return
 	}
-	updated, err := postgres.Advance(r.Context(), a.db, task, user, tr.To, action.Reason)
+	updated, err := postgres.Advance(r.Context(), a.db, task, user, next, action.Reason)
 	if errors.Is(err, sql.ErrNoRows) {
 		respond(w, 409, "stale_version", nil)
 		return
